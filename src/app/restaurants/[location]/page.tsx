@@ -20,7 +20,7 @@ function parishForSlug(location: string) {
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { location } = await params;
   const parish = parishForSlug(location);
-  const displayName = parish === "kingston" ? "Kingston & St. Andrew" : getParishDisplayName(parish);
+  const displayName = getParishDisplayName(parish);
   const collection = `/restaurants/${parish.replace(/ /g, "-")}`;
   const query = normalizeBrowseParams(await searchParams);
   const results = (await getAllApprovedPlaces()).filter(place => isPlaceSafeForParishPage(place, parish));
@@ -40,7 +40,7 @@ export default async function LocationPage({ params, searchParams }: Props) {
   const { location } = await params;
   const query = normalizeBrowseParams(await searchParams);
   const parish = parishForSlug(location);
-  const displayName = parish === "kingston" ? "Kingston & St. Andrew" : getParishDisplayName(parish);
+  const displayName = getParishDisplayName(parish);
   const results = (await getAllApprovedPlaces()).filter(place => isPlaceSafeForParishPage(place, parish));
   const pagination = paginate(results, query.page);
   const itemListSchema = {
@@ -50,8 +50,16 @@ export default async function LocationPage({ params, searchParams }: Props) {
       "@type": "ListItem", position: pagination.offset + index + 1, url: siteUrl(`/places/${place.slug}`), name: place.name
     }))
   };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl() },
+      { "@type": "ListItem", position: 2, name: "Food spots", item: siteUrl("/browse") },
+      { "@type": "ListItem", position: 3, name: displayName, item: siteUrl(`/restaurants/${parish.replace(/ /g, "-")}`) }
+    ]
+  };
   return <section className="directory-page section">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd([itemListSchema, breadcrumbSchema]) }} />
     <div className="container">
       <SectionHeader headingLevel={1} heading={`Food spots in ${displayName}`} subtext="Directory listings, with our verdicts marked wherever we've reviewed." />
       <LocationIntro location={location} displayName={displayName} resultCount={results.length} />
@@ -66,9 +74,13 @@ export default async function LocationPage({ params, searchParams }: Props) {
 
 const LOCATION_INTRO: Record<string, string[]> = {
   kingston: [
-    "Kingston is one of Jamaica's most active food zones, where roadside jerk and curry goat lunch stops sit alongside rooftop date-night spots, late-night food searches, and everything in between. This page maps food spots across Kingston using public signals, location data, category tags, and WhenWiHungry verdicts where available.",
+    "Kingston is one of Jamaica's most active food zones, where Downtown waterfront spots, Port Royal seafood, and roadside jerk lunch stops sit alongside contemporary hotel dining. This page maps food spots across Kingston using public signals, location data, category tags, and WhenWiHungry verdicts where available.",
     "Not every spot listed here has been reviewed yet. Some are directory listings — mapped and tagged so you know what is out there. Others have already been visited, tasted, and given a critic verdict or a TikTok review. WhenWiHungry verdicts are added as they go live.",
     "You will find jerk stops, seafood runs, curry goat lunch lines, dessert pulls, and a few unpolished local spots that might not look like much but get the flavours right. Public rating signals from Google are shown for discovery, but real verdicts are clearly separated — so you always know what has been reviewed and what has not."
+  ],
+  standrew: [
+    "St. Andrew anchors uptown and hillside dining across New Kingston, Half Way Tree, Liguanea, Barbican, Constant Spring, Mona, and Papine—blending late-night jerk pans, busy lunch cook shops, café patios, and date-night dining rooms.",
+    "Every spot on this page is mapped cleanly to St. Andrew so you can browse uptown and foothill food spots separately from Downtown Kingston, with WhenWiHungry critic verdicts clearly separated from public Google rating signals."
   ],
   portland: [
     "Portland food is different. You have beachside seafood, jerk smoke near the road, riverside stops, small local favourites, and tourist-heavy spots that people still want honest guidance on. This page helps you discover what Portland offers, from casual beach fry to sit-down jerk on the coast.",

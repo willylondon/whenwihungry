@@ -8,7 +8,7 @@ import { CatalogUnavailableError, getApprovedCommunityPlaceBySlug, getApprovedPl
 import { VerdictBadge } from "@/components/ui/verdict-badge";
 import { SocialShare } from "@/components/place/social-share";
 import { ReviewSection } from "@/components/place/review-section";
-import { getPlaceStatusLabel, isCriticReviewed, getReviewVideoUrl } from "@/lib/place-status";
+import { getPlaceStatusLabel, isCriticReviewed, isIndexablePlace, getReviewVideoUrl } from "@/lib/place-status";
 import { serializeJsonLd } from "@/lib/security/json-ld";
 import { siteUrl } from "@/lib/site-url";
 import { hasListingPhoto } from "@/lib/image-config";
@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: PlacePageProps): Promise<Meta
   const title = `${place.name}${place.parish ? ` in ${getParishDisplayName(place.parish)}` : ""}`;
   return {
     title, description, alternates: { canonical },
+    ...(!isIndexablePlace(place) ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title: `${title} | WhenWiHungry`, description, url: siteUrl(canonical), siteName: "WhenWiHungry", images: [hasListingPhoto(place.image) ? { url: place.image, alt: place.name } : { url: "/og/whenwihungry-og.png", width: 1200, height: 630, alt: "WhenWiHungry" }], type: "website" },
     twitter: { card: "summary_large_image", title, description, images: [hasListingPhoto(place.image) ? place.image : "/og/whenwihungry-og.png"] }
   };
@@ -66,18 +67,30 @@ export default async function PlacePage({ params }: PlacePageProps) {
     "@context": "https://schema.org", "@type": "Restaurant", name: place.name,
     description: place.description || undefined, url: siteUrl(`/places/${place.slug}`), image: hasListingPhoto(place.image) ? siteUrl(place.image) : undefined,
     servesCuisine: place.category || undefined, priceRange: place.priceRange || undefined,
-    address: { "@type": "PostalAddress", streetAddress: place.address || undefined, addressRegion: place.parish || undefined }
+    address: { "@type": "PostalAddress", streetAddress: place.address || undefined, addressRegion: place.parish || undefined, addressCountry: "JM" }
   };
   const reviewSchema = hasCriticReview ? {
     "@context": "https://schema.org", "@type": "Review", name: place.headline || place.name,
     reviewBody: reviewBody || undefined, datePublished: publishedDate || undefined,
-    author: { "@type": "Organization", name: "WhenWiHungry" },
+    author: { "@type": "Organization", name: "WhenWiHungry", url: siteUrl() },
     itemReviewed: { "@type": "Restaurant", name: place.name, url: siteUrl(`/places/${place.slug}`) },
     ...(typeof place.admin_score === "number" ? { reviewRating: { "@type": "Rating", ratingValue: place.admin_score, bestRating: 100, worstRating: 0 } } : {})
   } : null;
+  const breadcrumbItems = [
+    { "@type": "ListItem", position: 1, name: "Home", item: siteUrl() },
+    { "@type": "ListItem", position: 2, name: "Food spots", item: siteUrl("/browse") },
+    ...(parish ? [{ "@type": "ListItem", position: 3, name: getParishDisplayName(parish), item: siteUrl(`/restaurants/${parish.replace(/ /g, "-")}`) }] : []),
+    { "@type": "ListItem", position: parish ? 4 : 3, name: place.name, item: siteUrl(`/places/${place.slug}`) }
+  ];
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbItems
+  };
+  const schemas = reviewSchema ? [restaurantSchema, reviewSchema, breadcrumbSchema] : [restaurantSchema, breadcrumbSchema];
 
   return <article className="place-page">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(reviewSchema ? [restaurantSchema, reviewSchema] : restaurantSchema) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schemas) }} />
     <header className={`place-hero${hasListingPhoto(place.image) ? "" : " no-photo"}`}>
       <div className="place-container place-hero-layout">
         <div>

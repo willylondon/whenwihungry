@@ -84,7 +84,8 @@ describe("public routes", () => {
     const entries = await sitemap();
     expect(entries.some(entry => entry.url.endsWith("/restaurants/st-james"))).toBe(true);
     expect(entries.some(entry => entry.url.endsWith("/restaurants/portland"))).toBe(false);
-    expect(entries.some(entry => entry.url.endsWith("category=seafood"))).toBe(false);
+    expect(entries.some(entry => entry.url.endsWith("/cravings/jerk"))).toBe(true);
+    expect(entries.some(entry => entry.url.endsWith("/cravings/seafood"))).toBe(false);
     expect(await browseMetadata({ searchParams: Promise.resolve({ category: "Seafood" }) })).toMatchObject({ robots: { index: false } });
   });
   it("renders St. James route using normalized public catalog data", async () => {
@@ -110,9 +111,18 @@ describe("public routes", () => {
     expect(doc.body.textContent).toContain("Google: 4.6/5 · 900 ratings");
     expect(doc.body.textContent).toContain("$$$");
   });
-  it("uses stable sitemap entries with no fabricated last-modified dates", async () => {
-    const entries = await sitemap();
-    expect(entries).toContainEqual(expect.objectContaining({ url: siteUrl("/places/fixture-place") }));
-    expect(entries.every(entry => entry.lastModified === undefined)).toBe(true);
+  it("gates thin unreviewed place stubs from indexation while including reviewed places in sitemap", async () => {
+    expect(await placeMetadata({ params: Promise.resolve({ slug: base.slug }) })).toMatchObject({ robots: { index: false, follow: true } });
+    const thinEntries = await sitemap();
+    expect(thinEntries.some(entry => entry.url === siteUrl("/places/fixture-place"))).toBe(false);
+    expect(thinEntries.every(entry => entry.lastModified === undefined)).toBe(true);
+
+    const reviewed = { ...base, has_critic_review: true, verdict: "WORTH_IT", headline: "Worth it", honest_take: "Real visit notes", reviewed_at: "2026-10-01T12:00:00Z" };
+    api.all.mockResolvedValue([reviewed]);
+    api.detail.mockResolvedValue(reviewed);
+    expect((await placeMetadata({ params: Promise.resolve({ slug: reviewed.slug }) })).robots).toBeUndefined();
+    const reviewedEntries = await sitemap();
+    expect(reviewedEntries).toContainEqual(expect.objectContaining({ url: siteUrl("/places/fixture-place") }));
+    expect(reviewedEntries.every(entry => entry.lastModified === undefined)).toBe(true);
   });
 });

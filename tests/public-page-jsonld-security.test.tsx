@@ -61,8 +61,9 @@ describe("actual public JSON-LD page regressions", () => {
     expect(mocks.allPlaces).not.toHaveBeenCalled();
   });
   it("keeps normal supported parish schemas valid", async () => {
-    const schema = parsePage(await LocationPage({ params: Promise.resolve({ location: "kingston" }), searchParams: Promise.resolve({}) }));
-    expect((schema as Record<string, unknown>)["@type"]).toBe("ItemList");
+    const schema = parsePage(await LocationPage({ params: Promise.resolve({ location: "kingston" }), searchParams: Promise.resolve({}) })) as Record<string, unknown>[];
+    expect(schema[0]["@type"]).toBe("ItemList");
+    expect(schema[1]["@type"]).toBe("BreadcrumbList");
   });
   it("keeps stored description/address/headline/review closing-script markers inert", async () => {
     const schema = parsePage(await PlacePage({ params: Promise.resolve({ slug: "test-spot" }) })) as Record<string, unknown>[];

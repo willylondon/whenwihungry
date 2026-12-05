@@ -1,3 +1,5 @@
+import { getWrittenReviewForPlace } from "@/data/reviews";
+
 /** Shared published-review contract for cards, detail, feeds and structured data. */
 export type PlaceStatus = "listed" | "tiktok-reviewed" | "critic-reviewed";
 
@@ -104,3 +106,22 @@ export function isCriticReviewed(place: PlaceStatusLike): boolean { return getPl
 export function isTikTokReviewed(place: PlaceStatusLike): boolean { return getPlaceStatus(place) === "tiktok-reviewed"; }
 export function isListedOnly(place: PlaceStatusLike): boolean { return getPlaceStatus(place) === "listed"; }
 export function isReviewed(place: PlaceStatusLike): boolean { return getPlaceStatus(place) !== "listed"; }
+
+export type IndexablePlaceLike = PlaceStatusLike & {
+  slug?: string | null;
+  description?: string | null;
+  address?: string | null;
+  community_review_count?: number | null;
+};
+
+/**
+ * Only index /places/* pages that carry real Information Gain beyond a bare
+ * directory stub: a critic/TikTok/written review, community reviews, or a rich
+ * editorial description with a street address.
+ */
+export function isIndexablePlace(place: IndexablePlaceLike): boolean {
+  if (isReviewed(place)) return true;
+  if (place.slug && getWrittenReviewForPlace(place.slug)) return true;
+  if ((place.community_review_count ?? 0) > 0) return true;
+  return (place.description?.trim().length ?? 0) >= 180 && Boolean(place.address?.trim());
+}

@@ -79,8 +79,11 @@ export default function RootLayout({
               {
                 "@context": "https://schema.org",
                 "@type": "WebSite",
+                "@id": `${siteUrl}/#website`,
                 name: "WhenWiHungry",
                 url: siteUrl,
+                inLanguage: "en-JM",
+                publisher: { "@id": `${siteUrl}/#organization` },
                 description:
                   "Jamaica's boldest food critic. Real visits and honest Jamaican food reviews, with hosted meals clearly disclosed.",
                 potentialAction: {
@@ -95,9 +98,22 @@ export default function RootLayout({
               {
                 "@context": "https://schema.org",
                 "@type": "Organization",
+                "@id": `${siteUrl}/#organization`,
                 name: "WhenWiHungry",
                 url: siteUrl,
-                logo: `${siteUrl}/logo.png`,
+                logo: {
+                  "@type": "ImageObject",
+                  url: `${siteUrl}/logo.png`
+                },
+                areaServed: { "@type": "Country", name: "Jamaica" },
+                knowsAbout: [
+                  "Jamaican Food Reviews",
+                  "Jamaican Restaurants",
+                  "Jerk Chicken and Jerk Pork",
+                  "Jamaican Seafood",
+                  "Cook Shops in Jamaica",
+                  "Independent Restaurant Criticism"
+                ],
                 description:
                   "Jamaica's boldest food critic. Honest, independent reviews of Jamaican food spots.",
                 sameAs: ["https://www.tiktok.com/@whenwihungry"]

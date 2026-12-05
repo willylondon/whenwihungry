@@ -1,0 +1,45 @@
+# WhenWiHungry — Honest Jamaican Food Reviews & Restaurant Directory
+
+> WhenWiHungry (https://whenwihungry.com) is an independent Jamaican food review and restaurant discovery platform built on real table-side visits, honest 4-tier verdicts, and transparent hosted-meal disclosures across all 14 parishes of Jamaica.
+
+## Editorial Methodology & Disclosures
+- **Real Visits Only:** Critic verdicts are published only after real in-person visits—never fabricated from third-party ratings.
+- **Clear Separation:** Directory listings display public Google signals for discovery, clearly separated from WhenWiHungry critic verdicts and TikTok video reviews.
+- **Hosted-Meal Transparency:** Any hosted or comped meal is explicitly disclosed on the review.
+- [About WhenWiHungry](https://whenwihungry.com/about): Editorial policy, verdict tiers, and disclosure standards.
+
+## Core Discovery & Craving Hubs
+- [Browse All Food Spots](https://whenwihungry.com/browse): Interactive directory and map of Jamaican food spots.
+- [Written Critic Reviews](https://whenwihungry.com/reviews): In-depth written restaurant reviews with dishes ordered, JMD prices, and verdicts.
+- [Jerk Restaurants in Jamaica](https://whenwihungry.com/cravings/jerk)
+- [Seafood Restaurants in Jamaica](https://whenwihungry.com/cravings/seafood)
+- [Cook Shops in Jamaica](https://whenwihungry.com/cravings/cook-shop)
+- [Cheap Eats in Jamaica](https://whenwihungry.com/cravings/cheap-eats)
+- [Lunch Run Spots in Jamaica](https://whenwihungry.com/cravings/lunch-run)
+- [Jamaican Patty Shops](https://whenwihungry.com/cravings/patties)
+- [Date Night Restaurants in Jamaica](https://whenwihungry.com/cravings/date-night)
+- [Late Night Food Spots in Jamaica](https://whenwihungry.com/cravings/late-night)
+
+## Parish Restaurant Hubs (All 14 Parishes)
+- [Kingston](https://whenwihungry.com/restaurants/kingston)
+- [St. Andrew](https://whenwihungry.com/restaurants/st-andrew)
+- [St. Catherine](https://whenwihungry.com/restaurants/st-catherine)
+- [St. James (Montego Bay)](https://whenwihungry.com/restaurants/st-james)
+- [St. Ann (Ocho Rios)](https://whenwihungry.com/restaurants/st-ann)
+- [Portland](https://whenwihungry.com/restaurants/portland)
+- [Westmoreland (Negril)](https://whenwihungry.com/restaurants/westmoreland)
+- [Manchester (Mandeville)](https://whenwihungry.com/restaurants/manchester)
+- [St. Elizabeth](https://whenwihungry.com/restaurants/st-elizabeth)
+- [Clarendon](https://whenwihungry.com/restaurants/clarendon)
+- [St. Mary](https://whenwihungry.com/restaurants/st-mary)
+- [Trelawny](https://whenwihungry.com/restaurants/trelawny)
+- [Hanover](https://whenwihungry.com/restaurants/hanover)
+- [St. Thomas](https://whenwihungry.com/restaurants/st-thomas)
+
+## Featured Written Critic Reviews
+- [ROK Hotel Kingston Comeback Review](https://whenwihungry.com/reviews/rok-hotel-kingston-comeback)
+
+## Entity & Social Profiles
+- **Brand:** WhenWiHungry
+- **Country:** Jamaica
+- **TikTok:** https://www.tiktok.com/@whenwihungry

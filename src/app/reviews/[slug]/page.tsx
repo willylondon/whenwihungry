@@ -34,17 +34,34 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
     ...(review.placeSlug ? { url: siteUrl(`/places/${review.placeSlug}`) } : {}),
     ...(review.address ? { address: { "@type": "PostalAddress", streetAddress: review.address.street, addressLocality: review.address.locality, addressCountry: review.address.country } } : {})
   };
-  const schema = {
-    "@context": "https://schema.org", "@type": "Article", headline: review.title,
-    description: review.description, image: siteUrl(review.hero), datePublished: review.published,
-    author: { "@type": "Organization", name: "WhenWiHungry", url: siteUrl("/about") },
-    publisher: { "@type": "Organization", name: "WhenWiHungry", url: siteUrl() },
-    mainEntityOfPage: siteUrl(review.path), about: restaurant,
+  const reviewSchema = {
+    "@context": "https://schema.org",
+    "@type": "Review",
+    name: `${review.restaurant}: ${review.title}`,
+    headline: review.title,
+    description: review.description,
+    reviewBody: review.description,
+    image: siteUrl(review.hero),
+    datePublished: review.published,
+    inLanguage: "en-JM",
+    author: { "@type": "Organization", "@id": siteUrl("/#organization"), name: "WhenWiHungry", url: siteUrl("/about") },
+    publisher: { "@type": "Organization", "@id": siteUrl("/#organization"), name: "WhenWiHungry", url: siteUrl() },
+    mainEntityOfPage: siteUrl(review.path),
+    itemReviewed: restaurant,
     // A plain-language verdict rather than an invented numeric rating.
     abstract: `WhenWiHungry verdict: ${VERDICT_LABELS[review.verdict].label}`
   };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl() },
+      { "@type": "ListItem", position: 2, name: "Reviews", item: siteUrl("/reviews") },
+      { "@type": "ListItem", position: 3, name: review.title, item: siteUrl(review.path) }
+    ]
+  };
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd([reviewSchema, breadcrumbSchema]) }} />
     <ReviewStory review={review} />
   </>;
 }
