@@ -13,6 +13,8 @@ import { serializeJsonLd } from "@/lib/security/json-ld";
 import { siteUrl } from "@/lib/site-url";
 import { hasListingPhoto } from "@/lib/image-config";
 import { directionsUrl, googleMapsPlaceUrl, telUrl } from "@/lib/maps-links";
+import { cravingHref, cravingSlugForCategory, getCravingCategory } from "@/lib/cravings";
+import { RelatedGuides } from "@/components/guides/related-guides";
 import { formatReviewDate, getWrittenReviewForPlace } from "@/data/reviews";
 
 type PlacePageProps = { params: Promise<{ slug: string }> };
@@ -57,6 +59,8 @@ export default async function PlacePage({ params }: PlacePageProps) {
   const parish = normalizeParish(place.parish);
   const hasCriticReview = isCriticReviewed(place);
   const written = getWrittenReviewForPlace(place.slug);
+  const craving = written?.primaryCraving ?? cravingSlugForCategory(place.category || "");
+  const cravingName = craving && getCravingCategory(craving);
   const videoUrl = getReviewVideoUrl(place);
   // Plain listings get no status line; "pending" adds nothing for visitors.
   const where = [place.area && place.area !== place.parish ? place.area : null, place.parish ? getParishDisplayName(place.parish) : null].filter(Boolean).join(", ");
@@ -157,6 +161,8 @@ export default async function PlacePage({ params }: PlacePageProps) {
           {(place.public_rating ?? 0) > 0 && <p className="rating-provenance">{place.public_rating_source || "Public source"}: {place.public_rating!.toFixed(1)}/5{(place.public_review_count ?? 0) > 0 && <> · {place.public_review_count!.toLocaleString("en-US")} ratings</>}</p>}
           {(place.community_review_count ?? 0) > 0 && <p className="rating-provenance">Community: {place.community_rating?.toFixed(1)}/5 · {place.community_review_count} approved reviews</p>}
           {place.tiktok_profile_url && <p><a className="text-link" href={place.tiktok_profile_url} target="_blank" rel="noopener noreferrer">Restaurant’s TikTok <span className="sr-only">(opens in a new tab)</span></a></p>}
+          {craving && cravingName && <p><Link className="text-link" href={cravingHref(craving)}>More {cravingName.toLowerCase()} spots</Link></p>}
+          <RelatedGuides placeSlug={place.slug} />
           {place.features.length > 0 && <ul>{place.features.map(feature => <li key={feature}>{feature}</li>)}</ul>}
         </aside>
       </div>

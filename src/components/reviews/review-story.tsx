@@ -2,11 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatReviewDate, type ReviewBlock, type ReviewPhoto, type WrittenReview } from "@/data/reviews";
 import { getParishDisplayName } from "@/lib/location-validation";
+import { cravingHref, getCravingCategory } from "@/lib/cravings";
+import { RelatedGuides } from "@/components/guides/related-guides";
 import styles from "./food-story.module.css";
 import { VerdictBadge } from "@/components/ui/verdict-badge";
 
 /** The shared layout for every written review. */
 export function ReviewStory({ review }: { review: WrittenReview }) {
+  const craving = review.primaryCraving;
+  const cravingName = craving && getCravingCategory(craving);
+
   return <article className={styles.story}>
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -41,7 +46,9 @@ export function ReviewStory({ review }: { review: WrittenReview }) {
           {review.glance.officialLink && <a href={review.glance.officialLink.href} target="_blank" rel="noopener noreferrer">{review.glance.officialLink.label}<span className="sr-only"> (opens in a new tab)</span></a>}
           {review.glance.notes.slice(1).map(note => <p key={note}>{note}</p>)}
           {review.placeSlug && <p><Link href={`/places/${review.placeSlug}`}>Directions and details for {review.restaurant}</Link></p>}
-          {review.parishSlug && <Link href={`/restaurants/${review.parishSlug}`}>More food spots in {getParishDisplayName(review.parishSlug)}</Link>}
+          {review.parishSlug && <p><Link href={`/restaurants/${review.parishSlug}`}>More food spots in {getParishDisplayName(review.parishSlug)}</Link></p>}
+          {craving && cravingName && <p><Link href={cravingHref(craving)}>Explore more {cravingName.toLowerCase()} spots</Link></p>}
+          {review.placeSlug && <RelatedGuides placeSlug={review.placeSlug} />}
         </aside>
       </div>
     </div>

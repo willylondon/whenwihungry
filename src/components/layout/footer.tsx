@@ -5,10 +5,10 @@ const FOOTER_LINKS: { heading: string; links: { href: string; label: string; ext
   { heading: "Eat", links: [
     { href: "/reviews", label: "Reviews" },
     { href: "/browse", label: "All food spots" },
-    { href: "/browse?category=jerk", label: "Jerk" },
-    { href: "/browse?category=seafood", label: "Seafood" },
-    { href: "/browse?category=local-food", label: "Local food" },
-    { href: "/browse?category=dessert", label: "Dessert" }
+    { href: "/cravings/jerk", label: "Jerk" },
+    { href: "/cravings/seafood", label: "Seafood" },
+    { href: "/cravings/cook-shop", label: "Cook shops" },
+    { href: "/cravings/cheap-eats", label: "Cheap eats" }
   ] },
   { heading: "WhenWiHungry", links: [
     { href: "/about", label: "About the critic" },

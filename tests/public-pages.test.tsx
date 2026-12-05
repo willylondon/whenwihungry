@@ -17,6 +17,9 @@ import PlacePage, { generateMetadata as placeMetadata } from "@/app/places/[slug
 import { ParishLinks } from "@/components/browse/parish-links";
 import LocationPage, { generateMetadata as locationMetadata } from "@/app/restaurants/[location]/page";
 import sitemap from "@/app/sitemap";
+import CravingPage, { generateMetadata as cravingMetadata } from "@/app/cravings/[slug]/page";
+import GuidePage, { generateStaticParams as guideParams } from "@/app/guides/[slug]/page";
+import ReviewPage from "@/app/reviews/[slug]/page";
 
 const base: PlaceV2 = {
   id: "fixture-id", slug: "fixture-place", name: "Fixture Food Spot", area: "Montego Bay", parish: "St. James", status: "approved",
@@ -45,7 +48,7 @@ describe("public routes", () => {
     const searchParams = Promise.resolve({ category: ["jerk", "seafood"], q: ["jerk", "seafood"], view: ["map", "list"], page: ["2", "3"] });
     await expect(BrowsePage({ searchParams })).resolves.toBeTruthy();
     expect(api.search).toHaveBeenCalledWith("jerk");
-    expect(await browseMetadata({ searchParams })).toMatchObject({ alternates: { canonical: "/browse?category=jerk" }, robots: { index: false, follow: true } });
+    expect(await browseMetadata({ searchParams })).toMatchObject({ alternates: { canonical: "/cravings/jerk" }, robots: { index: false, follow: true } });
   });
   it("keeps legacy search values in the visible form", async () => {
     const doc = parse(renderToStaticMarkup(await BrowsePage({ searchParams: Promise.resolve({ query: "jerk", view: "list" }) })));
@@ -62,14 +65,14 @@ describe("public routes", () => {
   });
   it("uses self canonicals and keeps query variations out of the index", async () => {
     expect(await browseMetadata({ searchParams: Promise.resolve({}) })).toMatchObject({ alternates: { canonical: "/browse" } });
-    expect(await browseMetadata({ searchParams: Promise.resolve({ category: "Jerk" }) })).toMatchObject({ alternates: { canonical: "/browse?category=jerk" } });
+    expect(await browseMetadata({ searchParams: Promise.resolve({ category: "Jerk" }) })).toMatchObject({ alternates: { canonical: "/cravings/jerk" } });
     expect(await browseMetadata({ searchParams: Promise.resolve({ q: "jerk" }) })).toMatchObject({ robots: { index: false, follow: true } });
     expect(await placeMetadata({ params: Promise.resolve({ slug: base.slug }) })).toMatchObject({ alternates: { canonical: "/places/fixture-place" } });
   });
   it("indexes real collection pages with their own canonical and rejects out-of-range pages", async () => {
     api.all.mockResolvedValue(Array.from({ length: 50 }, (_, i) => ({ ...base, slug: `place-${i}` })));
     const browse = await browseMetadata({ searchParams: Promise.resolve({ category: "Jerk", page: "2" }) });
-    expect(browse.alternates?.canonical).toBe("/browse?category=jerk&page=2");
+    expect(browse.alternates?.canonical).toBe("/cravings/jerk?page=2");
     expect(browse.robots).toBeUndefined();
     const local = await locationMetadata({ params: Promise.resolve({ location: "montego-bay" }), searchParams: Promise.resolve({ page: "2" }) });
     expect(local.alternates?.canonical).toBe("/restaurants/st-james?page=2");
@@ -124,5 +127,98 @@ describe("public routes", () => {
     const reviewedEntries = await sitemap();
     expect(reviewedEntries).toContainEqual(expect.objectContaining({ url: siteUrl("/places/fixture-place") }));
     expect(reviewedEntries.every(entry => entry.lastModified === undefined)).toBe(true);
+  });
+});
+
+describe("craving hubs", () => {
+  function props(slug: string, searchParams: Record<string, string | string[]> = {}) {
+    return { params: Promise.resolve({ slug }), searchParams: Promise.resolve(searchParams) };
+  }
+
+  it("links all four craving hubs from the interactive directory", async () => {
+    const doc = parse(renderToStaticMarkup(await BrowsePage({ searchParams: Promise.resolve({}) })));
+    const links = [...doc.querySelectorAll('nav[aria-label="Craving guides"] a')];
+    expect(links.map(link => link.getAttribute("href"))).toEqual([
+      "/cravings/jerk", "/cravings/seafood", "/cravings/cook-shop", "/cravings/cheap-eats"
+    ]);
+    expect(doc.querySelector('button[aria-pressed="true"]')?.textContent).toBe("All");
+  });
+
+  it("uses the clean canonical for the first page and a self canonical for a valid second page", async () => {
+    api.all.mockResolvedValue(Array.from({ length: 26 }, (_, i) => ({ ...base, slug: `jerk-${i}` })));
+    expect(await cravingMetadata(props("Jerk", { page: "1", sort: "az" }))).toMatchObject({
+      title: "Best Jerk Spots & Jerk Restaurants in Jamaica",
+      alternates: { canonical: "/cravings/jerk" },
+      openGraph: { url: siteUrl("/cravings/jerk") }
+    });
+    const metadata = await cravingMetadata(props("jerk", { page: ["2", "3"] }));
+    expect(metadata.alternates?.canonical).toBe("/cravings/jerk?page=2");
+    expect(metadata.robots).toBeUndefined();
+  });
+
+  it.each(["0", "3", "a"])("sets noindex for an invalid page value of %s", async (page) => {
+    expect(await cravingMetadata(props("jerk", { page }))).toMatchObject({
+      alternates: { canonical: "/cravings/jerk" },
+      robots: { index: false, follow: true }
+    });
+  });
+
+  it("sets noindex for empty categories and rejects unknown slugs before querying the catalog", async () => {
+    expect(await cravingMetadata(props("seafood"))).toMatchObject({ robots: { index: false, follow: true } });
+    api.all.mockClear();
+    await expect(cravingMetadata(props("constructor"))).rejects.toThrow("NOT_FOUND");
+    expect(api.all).not.toHaveBeenCalled();
+  });
+
+  it("serializes the visible page's list and breadcrumbs without opening a second script", async () => {
+    const name = "Example </script><div> text";
+    api.all.mockResolvedValue(Array.from({ length: 26 }, (_, i) => ({ ...base, slug: `jerk-${i}`, name })));
+    const doc = parse(renderToStaticMarkup(await CravingPage(props("jerk", { page: "2", parish: "Portland" }))));
+    const scripts = doc.querySelectorAll("script");
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0].type).toBe("application/ld+json");
+    expect(scripts[0].textContent).not.toContain("<");
+    const [list, breadcrumb] = JSON.parse(scripts[0].textContent!);
+    expect(list).toMatchObject({ "@type": "ItemList", url: siteUrl("/cravings/jerk?page=2"), numberOfItems: 26 });
+    expect(list.itemListElement.map((item: { position: number; name: string }) => [item.position, item.name])).toEqual([[25, name], [26, name]]);
+    expect(breadcrumb).toMatchObject({ "@type": "BreadcrumbList", itemListElement: [
+      { position: 1, item: siteUrl() },
+      { position: 2, item: siteUrl("/browse") },
+      { position: 3, item: siteUrl("/cravings/jerk?page=2") }
+    ] });
+    expect(doc.querySelector('a[rel="prev"]')?.getAttribute("href")).toBe("/cravings/jerk");
+  });
+});
+
+describe("editorial guides", () => {
+  const slug = "special-occasion-dining-downtown-kingston";
+  const path = `/guides/${slug}`;
+
+  it("prerenders the guide and publishes its article, place list and breadcrumb in one script", async () => {
+    expect(guideParams()).toContainEqual({ slug });
+    const doc = parse(renderToStaticMarkup(await GuidePage({ params: Promise.resolve({ slug }) })));
+    const scripts = doc.querySelectorAll('script[type="application/ld+json"]');
+    expect(scripts).toHaveLength(1);
+    const [article, list, breadcrumb] = JSON.parse(scripts[0].textContent!);
+    expect(article).toMatchObject({ "@type": "Article", mainEntityOfPage: siteUrl(path) });
+    expect(list).toMatchObject({ "@type": "ItemList", itemListElement: [{ position: 1, url: siteUrl("/places/rok-hotel-kingston") }] });
+    expect(breadcrumb).toMatchObject({ "@type": "BreadcrumbList" });
+    for (const href of ["/places/rok-hotel-kingston", "/restaurants/kingston", "/cravings/date-night", "/reviews/rok-hotel-kingston-comeback"]) {
+      expect(doc.querySelector(`a[href="${href}"]`)).toBeTruthy();
+    }
+  });
+
+  it("links the guide back from its parish, craving, place and written review", async () => {
+    api.detail.mockResolvedValue({ ...base, slug: "rok-hotel-kingston", parish: "Kingston" });
+    const pages = await Promise.all([
+      LocationPage({ params: Promise.resolve({ location: "kingston" }), searchParams: Promise.resolve({}) }),
+      CravingPage({ params: Promise.resolve({ slug: "date-night" }), searchParams: Promise.resolve({}) }),
+      PlacePage({ params: Promise.resolve({ slug: "rok-hotel-kingston" }) }),
+      ReviewPage({ params: Promise.resolve({ slug: "rok-hotel-kingston-comeback" }) })
+    ]);
+    const docs = pages.map(page => parse(renderToStaticMarkup(page)));
+    for (const doc of docs) expect(doc.querySelector(`a[href="${path}"]`)).toBeTruthy();
+    expect(docs[3].querySelector('a[href="/cravings/date-night"]')).toBeTruthy();
+    expect((await sitemap()).some(entry => entry.url === siteUrl(path))).toBe(true);
   });
 });
