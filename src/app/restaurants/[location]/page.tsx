@@ -7,6 +7,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { normalizeParish, getAllParishNames, getParishDisplayName, isPlaceSafeForParishPage } from "@/lib/location-validation";
 import { paginate, normalizeBrowseParams } from "@/lib/browse-pagination";
 import { serializeJsonLd } from "@/lib/security/json-ld";
+import { RelatedGuides } from "@/components/guides/related-guides";
 import { siteUrl } from "@/lib/site-url";
 
 type Props = { params: Promise<{ location: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -63,6 +64,7 @@ export default async function LocationPage({ params, searchParams }: Props) {
     <div className="container">
       <SectionHeader headingLevel={1} heading={`Food spots in ${displayName}`} subtext="Directory listings, with our verdicts marked wherever we've reviewed." />
       <LocationIntro location={location} displayName={displayName} resultCount={results.length} />
+      <RelatedGuides parishSlug={parish.replace(/ /g, "-")} />
       <p className="result-summary">{results.length === 0 ? `No restaurants found in ${displayName} yet.` : `Showing ${pagination.offset + 1}–${pagination.offset + pagination.items.length} of ${results.length} food spots`}</p>
       <div className="location-results">{pagination.items.map(place => <PlaceListCard key={place.slug} place={place} />)}</div>
       <Pagination path={`/restaurants/${location}`} params={query} page={pagination.page} totalPages={pagination.totalPages} />

@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { Pagination } from "@/components/browse/pagination";
-import { paginate, normalizeBrowseParams } from "@/lib/browse-pagination";
+import { paginate, normalizeBrowseParams, pageHref } from "@/lib/browse-pagination";
 import { serializeJsonLd } from "@/lib/security/json-ld";
 import { siteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
@@ -15,6 +16,7 @@ type BrowsePageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+import { cravingHref, cravingSlugForCategory, featuredCravings } from "@/lib/cravings";
 import { FilterChips } from "@/components/browse/filter-chips";
 
 const CATEGORY_META: Record<string, { title: string; description: string }> = {
@@ -60,11 +62,12 @@ export async function generateMetadata({ searchParams }: BrowsePageProps): Promi
 
   const knownCategory = category && categories.some(item => item.toLowerCase() === category);
   const isFiltered = Boolean(category && !knownCategory) || Object.entries(params).some(([key, value]) => Boolean(value) && key !== "category" && key !== "page");
-  const collection = knownCategory ? `/browse?category=${encodeURIComponent(category)}` : "/browse";
+  const slug = categoryName && cravingSlugForCategory(categoryName);
+  const collection = slug ? cravingHref(slug) : "/browse";
   const results = isFiltered ? [] : getFilteredPlaces({ category }, await getAllApprovedPlaces());
   const pagination = paginate(results, params.page);
   const invalidPage = Boolean(params.page && Number(params.page) !== pagination.page);
-  const canonical = !isFiltered && pagination.page > 1 ? `${collection}${knownCategory ? "&" : "?"}page=${pagination.page}` : collection;
+  const canonical = pageHref(collection, {}, pagination.page);
   return {
     alternates: { canonical },
     ...(isFiltered || invalidPage || results.length === 0 ? { robots: { index: false, follow: true } } : {}),
@@ -150,6 +153,9 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
         </div>
         
         <FilterChips />
+        <nav className="filter-chips-container" aria-label="Craving guides">
+          {featuredCravings.map(({ slug, label }) => <Link className="filter-chip" key={slug} href={cravingHref(slug)}>{label} guide</Link>)}
+        </nav>
 
         {/* ── Category SEO Intro Copy ── */}
         <CategoryIntro category={params.category} resultCount={results.length} />

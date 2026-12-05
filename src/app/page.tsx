@@ -5,6 +5,7 @@ import { SpotsRail } from "@/components/home/spots-rail";
 import { pickSpotsWorthALook } from "@/lib/places";
 import { HeroSection } from "@/components/home/hero-section";
 import { LatestReviews } from "@/components/home/latest-reviews";
+import { CategorySection } from "@/components/home/category-section";
 import { AboutSection } from "@/components/home/about-section";
 import { RatingExplainer } from "@/components/home/rating-explainer";
 import { GetReviewedCta } from "@/components/home/get-reviewed-cta";
@@ -57,6 +58,7 @@ export default async function HomePage() {
       {latestReviews.length > 0 && <LatestReviews places={latestReviews} variant="reviews" />}
       {!unavailable && <SpotsRail places={pickSpotsWorthALook(allPlaces.filter(place => !isCriticReviewed(place) && !getWrittenReviewForPlace(place.slug)))} />}
       {!unavailable && <ParishLinks places={allPlaces} />}
+      <CategorySection />
       <AboutSection />
       <RatingExplainer />
       <GetReviewedCta />

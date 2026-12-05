@@ -66,5 +66,6 @@ export const rokReview = {
   },
   address: { street: "2–4 King Street", locality: "Kingston", country: "JM" },
   placeSlug: "rok-hotel-kingston",
-  parishSlug: "kingston"
+  parishSlug: "kingston",
+  primaryCraving: "date-night"
 } as const satisfies WrittenReview;

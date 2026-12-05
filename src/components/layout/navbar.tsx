@@ -8,8 +8,8 @@ import { useRef, useState } from "react";
 const NAV_LINKS = [
   { href: "/reviews", label: "Reviews" },
   { href: "/browse", label: "Food spots" },
-  { href: "/browse?category=jerk", label: "Jerk" },
-  { href: "/browse?category=seafood", label: "Seafood" },
+  { href: "/cravings/jerk", label: "Jerk" },
+  { href: "/cravings/seafood", label: "Seafood" },
   { href: "/about", label: "About" }
 ];
 

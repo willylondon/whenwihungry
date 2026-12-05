@@ -1,3 +1,5 @@
+import type { CravingSlug } from "@/lib/cravings";
+
 export type ReviewVerdict = "RUN_GO_GET_IT" | "WORTH_IT" | "MID" | "SAVE_YOUR_MONEY";
 
 export type ReviewPhoto = { src: string; alt: string; caption: string };
@@ -55,4 +57,6 @@ export type WrittenReview = {
   placeSlug?: string;
   /** Parish page for "explore more" links, e.g. "kingston". */
   parishSlug?: string;
+  /** Editorial craving under which readers can find similar places. */
+  primaryCraving?: CravingSlug;
 };
