@@ -1,3 +1,4 @@
+import { SaveSpot } from "@/components/browse/personal-spots";
 import { normalizeParish, getParishDisplayName } from "@/lib/location-validation";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -110,6 +111,7 @@ export default async function PlacePage({ params }: PlacePageProps) {
             <a className="place-action" href={googleMapsPlaceUrl(place)} target="_blank" rel="noopener noreferrer">Photos and hours on Google Maps<span className="sr-only"> (opens in a new tab)</span></a>
             {place.website && <a className="place-action" href={place.website} target="_blank" rel="noopener noreferrer">Website<span className="sr-only"> (opens in a new tab)</span></a>}
           </div>
+          <SaveSpot slug={place.slug} />
           <SocialShare name={place.name} url={siteUrl(`/places/${place.slug}`)} />
         </div>
         {hasListingPhoto(place.image) && <div className="place-hero-photo">
@@ -148,9 +150,14 @@ export default async function PlacePage({ params }: PlacePageProps) {
           </section>}
           <section className="place-panel" aria-labelledby="listing-heading">
             <h2 id="listing-heading">About this spot</h2>
-            {!hasCriticReview && !written && <p className="listing-notice">We haven’t reviewed this spot yet.</p>}
+            {!statusLabel && <p className="listing-notice">We haven’t reviewed this spot yet.</p>}
             <p>{place.description || "A description hasn’t been provided for this listing."}</p>
           </section>
+          {place.hours?.length > 0 && <section className="place-panel" aria-labelledby="hours-heading">
+            <h2 id="hours-heading">Opening hours</h2>
+            <ul>{place.hours.map((line, index) => <li key={index}>{line}</li>)}</ul>
+            <p>Hours can change. Confirm with the restaurant before travelling.</p>
+          </section>}
           <ReviewSection returnPath={`/places/${place.slug}#leave-review-heading`} restaurantId={place.id} reviews={reviews} reviewsUnavailable={reviewsUnavailable} />
         </div>
         <aside className="place-panel review-sidebar" aria-labelledby="quick-hits-heading">

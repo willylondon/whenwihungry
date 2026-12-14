@@ -248,6 +248,8 @@ describe("production searchRestaurants data path", () => {
     expect(results).toHaveLength(1);
     expect(results[0]).toMatchObject({ name: "Jamaica Food", slug: "jamaica-food", lat: 18.47, lng: -77.92, priceRange: "$$$$", public_rating_source: "Google", rating: 4.8, rating_source: "public", final_score: 99 });
     expect(results[0].admin_score).toBeUndefined();
+    expect(state.client.calls.filter((call: { source: string }) => call.source === "restaurants")).toHaveLength(1);
+    expect(state.client.calls.filter((call: { source: string }) => call.source === "user_reviews")).toHaveLength(1);
     expect(results[0].tiktok_url).toContain("tiktok.com");
     expect(fetch).not.toHaveBeenCalled();
     expect(state.client.calls.some((call: any) => call.source === "search_logs")).toBe(false);

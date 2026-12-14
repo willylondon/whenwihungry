@@ -1,3 +1,4 @@
+import { openingHours } from "@/lib/opening-hours";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -223,7 +224,7 @@ export function dbRowToPlace(restaurant: Row): PlaceV2 {
     category: stringValue(restaurant.category || restaurant.cuisine_type || restaurant.cuisine) || "Restaurant",
     description: stringValue(restaurant.description),
     features: strings(restaurant.features),
-    hours: strings(restaurant.hours),
+    hours: openingHours(restaurant.opening_hours ?? restaurant.hours),
     image: listingImage(restaurant, process.env.NEXT_PUBLIC_SUPABASE_URL),
     image_credit: listingImageCredit(restaurant, process.env.NEXT_PUBLIC_SUPABASE_URL),
     google_place_id: isUsablePlaceId(stringValue(restaurant.google_place_id)) ? stringValue(restaurant.google_place_id) : null,
@@ -325,18 +326,8 @@ export async function getApprovedCommunityPlaces(existingSlugs: string[]): Promi
   return (await getAllApprovedPlaces()).filter((place) => !existing.has(place.slug));
 }
 
-async function hydrateSearchRows(supabase: Supabase, ranked: Row[]): Promise<PlaceV2[]> {
-  const ids = [...new Set(ranked.map((row) => stringValue(row.id)).filter(Boolean))];
-  const slugs = [...new Set(ranked.filter((row) => !row.id).map((row) => stringValue(row.slug)).filter(Boolean))];
-  const hydrated = new Map<string, Row>();
-  for (const [column, values] of [["id", ids], ["slug", slugs]] as const) {
-    for (let offset = 0; offset < values.length; offset += 100) {
-      const chunk = values.slice(offset, offset + 100);
-      const rows = await readAllPages((from, to) => publicQuery(supabase).in(column, chunk).range(from, to), "search:hydrate");
-      for (const row of eligibleRows(rows, "search:hydrate")) hydrated.set(String(row.id), row);
-    }
-  }
-  const mapped = (await attachApprovedRatings(supabase, [...hydrated.values()], "search")).map(dbRowToPlace);
+// Resolve RPC identities against the same eligible snapshot used for local search.
+function resolveSearchRows(mapped: PlaceV2[], ranked: Row[]): PlaceV2[] {
   const byId = new Map(mapped.map((place) => [place.id, place]));
   const bySlug = new Map(mapped.map((place) => [place.slug, place]));
   const seen = new Set<string>();
@@ -360,14 +351,14 @@ export async function searchRestaurants(query: string): Promise<PlaceV2[]> {
     if (!(cause instanceof CatalogUnavailableError)) throw cause;
     // An old/missing RPC can degrade to full-row search, never to a false empty catalog.
   }
-  const fromDatabase = ranked.length ? await hydrateSearchRows(supabase, ranked) : [];
   const all = await getAllApprovedPlaces();
-  const candidates = all.filter((place): place is PlaceV2 & { search_document: RestaurantSearchDocument } => Boolean(place.search_document));
+  const fromDatabase = ranked.length ? resolveSearchRows(all, ranked) : [];
+  const seen = new Set(fromDatabase.map(place => place.slug));
+  const candidates = all.filter((place): place is PlaceV2 & { search_document: RestaurantSearchDocument } => !seen.has(place.slug) && Boolean(place.search_document));
   const local = rankPlacesForQuery(normalized, candidates);
   // The database ranks first; strong local matches it missed (e.g. "patty" vs "Patties") follow.
   // Loose related matches only appear when nothing matched directly.
-  const seen = new Set(fromDatabase.map(place => place.slug));
-  const strongLocal = local.filter(place => !seen.has(place.slug) && !isLooseMatch(place));
+  const strongLocal = local.filter(place => !isLooseMatch(place));
   if (!fromDatabase.length) return strongLocal.length ? strongLocal : local;
   // Database scores are kept; local additions are placed just below them (the two use different scales).
   const floor = Math.min(...fromDatabase.map(place => place.final_score ?? 0));

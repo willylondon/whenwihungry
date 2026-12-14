@@ -51,19 +51,24 @@ const CATEGORY_INTRO: Record<string, { heading: string; paragraphs: string[] }> 
   }
 };
 
-export async function generateMetadata({ searchParams }: BrowsePageProps): Promise<Metadata> {
-  const params = normalizeBrowseParams(await searchParams);
+function browseCollection(params: Record<string, string | undefined>) {
   const category = params.category?.trim().toLowerCase().replace(/-/g, " ");
   const categoryName = categories.find(item => item.toLowerCase() === category);
+  const knownCategory = category && categories.some(item => item.toLowerCase() === category);
+  const isFiltered = Boolean(category && !knownCategory) || Object.entries(params).some(([key, value]) => Boolean(value) && key !== "category" && key !== "page");
+  const slug = categoryName && cravingSlugForCategory(categoryName);
+  const collection = slug ? cravingHref(slug) : "/browse";
+  return { collection, isFiltered, category, categoryName };
+}
+
+export async function generateMetadata({ searchParams }: BrowsePageProps): Promise<Metadata> {
+  const params = normalizeBrowseParams(await searchParams);
+  const { collection, isFiltered, category, categoryName } = browseCollection(params);
   const categoryMeta = category && Object.hasOwn(CATEGORY_META, category) ? CATEGORY_META[category] : categoryName ? {
     title: `${categoryName} Food Spots in Jamaica`,
     description: `Find ${categoryName.toLowerCase()} food spots across Jamaica. Compare parish, location and available listing details, with critic verdicts where published.`
   } : null;
 
-  const knownCategory = category && categories.some(item => item.toLowerCase() === category);
-  const isFiltered = Boolean(category && !knownCategory) || Object.entries(params).some(([key, value]) => Boolean(value) && key !== "category" && key !== "page");
-  const slug = categoryName && cravingSlugForCategory(categoryName);
-  const collection = slug ? cravingHref(slug) : "/browse";
   const results = isFiltered ? [] : getFilteredPlaces({ category }, await getAllApprovedPlaces());
   const pagination = paginate(results, params.page);
   const invalidPage = Boolean(params.page && Number(params.page) !== pagination.page);
@@ -119,6 +124,19 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
   const view = ["grid", "list", "map"].includes(params.view ?? "") ? params.view! : "grid";
   const pagination = paginate(results, params.page);
 
+  const cards = (
+    <div className="results-column directory-results">
+      {results.length === 0 ? (
+        <div className="card empty-state">
+          <h2>No places found yet</h2>
+          <p>Try another parish or a broader search term.</p>
+        </div>
+      ) : pagination.items.map(place => (
+        <PlaceListCard key={place.slug} place={place} showMatchReason={Boolean(q)} />
+      ))}
+    </div>
+  );
+  const { collection, isFiltered } = browseCollection(params);
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -127,7 +145,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
       : params.parish
         ? `Best food spots in ${params.parish}`
         : "Jamaican Food Directory",
-    url: siteUrl("/browse"),
+    url: siteUrl(pageHref(collection, {}, isFiltered ? 1 : pagination.page)),
     numberOfItems: results.length,
     itemListElement: pagination.items.map((place, index) => ({
       "@type": "ListItem",
@@ -152,6 +170,10 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
           <strong>{results.length} food spots</strong>
         </div>
         
+        <nav className="discovery-links" aria-label="Personal discovery">
+          <Link href="/saved">Saved spots</Link>
+          <Link href="/nearby">Find spots near me</Link>
+        </nav>
         <FilterChips />
         <nav className="filter-chips-container" aria-label="Craving guides">
           {featuredCravings.map(({ slug, label }) => <Link className="filter-chip" key={slug} href={cravingHref(slug)}>{label} guide</Link>)}
@@ -171,43 +193,20 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
           categories={categories}
           parishes={getParishStats(allPlaces).map((item) => item.name)}
         />
+        <div id="results" tabIndex={-1}>
         {searchText && results.length > 0 && results.every(isLooseMatch) && <p className="search-notice" role="status">
           No spots mention &ldquo;{searchText}&rdquo; yet{parish ? ` in ${parish}` : ""}. These are related spots that might scratch the itch.
         </p>}
         {results.length > 0 && <p className="result-summary" role="status">Showing {pagination.offset + 1}–{pagination.offset + pagination.items.length} of {results.length} food spots</p>}
         <div className={`results-shell view-${view}`}>
-          <div className="results-column directory-results">
-            {results.length === 0 ? (
-              <div className="card empty-state">
-                <h2>No places found yet</h2>
-                <p>Try another parish or a broader search term.</p>
-              </div>
-            ) : (
-              pagination.items.map((place) => (
-                <PlaceListCard 
-                  key={place.slug} 
-                  place={place} 
-                  showMatchReason={Boolean(q)} 
-                />
-              ))
-            )}
-          </div>
-          {view === "map" ? (
-            <div><p className="result-summary">Map shows this page’s results with known coordinates.</p><MapViewWrapper places={pagination.items.map(({ slug, name, area, parish, lat, lng }) => ({ slug, name, area, parish, lat, lng }))} /></div>
-          ) : (
-            <aside className="card map-placeholder">
-              <span className="eyebrow">Map view</span>
-              <h2>Nearby shortlist</h2>
-              <p>Choose Map and apply filters to see places with known coordinates.</p>
-              <ul className="hours-list">
-                {results.slice(0, 4).map((place) => (
-                  <li key={place.slug}>
-                    {place.name} · {place.area}
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          )}
+          {view === "map" && results.length > 0 && <div className="map-panel">
+            <MapViewWrapper places={pagination.items.map(({ slug, name, area, parish, lat, lng }) => ({ slug, name, area, parish, lat, lng }))} />
+            <p className="result-summary">Pins show places on this page with known coordinates.</p>
+          </div>}
+          {view === "map" && results.length > 0
+            ? <details className="map-list" open><summary>Listings on this page ({pagination.items.length})</summary>{cards}</details>
+            : cards}
+        </div>
         </div>
         <Pagination path="/browse" params={params} page={pagination.page} totalPages={pagination.totalPages} />
       </div>

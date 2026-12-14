@@ -222,3 +222,32 @@ describe("editorial guides", () => {
     expect((await sitemap()).some(entry => entry.url === siteUrl(path))).toBe(true);
   });
 });
+
+describe("directory audit regressions", () => {
+  it("does not label video reviews as unreviewed and shows available hours", async () => {
+    api.detail.mockResolvedValue({ ...base, review_video_url: "https://www.tiktok.com/@wwh/video/123", hours: ["Monday: 9 AM to 5 PM"] });
+    const doc = parse(renderToStaticMarkup(await PlacePage({ params: Promise.resolve({ slug: base.slug }) })));
+    expect(doc.body.textContent).toContain("TikTok Reviewed");
+    expect(doc.body.textContent).not.toContain("We haven’t reviewed");
+    expect(doc.body.textContent).toContain("Monday: 9 AM to 5 PM");
+  });
+
+  it("renders map before collapsible listings and keeps the batch submit button", async () => {
+    const doc = parse(renderToStaticMarkup(await BrowsePage({ searchParams: Promise.resolve({ view: "map" }) })));
+    expect(doc.querySelector(".view-map > :first-child [data-map-count]")).toBeTruthy();
+    expect(doc.querySelector("details.map-list .browse-card-link")).toBeTruthy();
+    expect(doc.querySelector("form button[type=submit]")?.textContent).toBe("Show results");
+  });
+
+  it("normalizes parish aliases and uses the canonical page in structured data", async () => {
+    api.all.mockResolvedValue(Array.from({ length: 26 }, (_, i) => ({ ...base, slug: "spot-" + i })));
+    const searchParams = Promise.resolve({ page: "2" });
+    const parish = await LocationPage({ params: Promise.resolve({ location: "montego-bay" }), searchParams });
+    const browse = await BrowsePage({ searchParams });
+    for (const [page, path] of [[parish, "/restaurants/st-james?page=2"], [browse, "/browse?page=2"]] as const) {
+      const doc = parse(renderToStaticMarkup(page));
+      const data = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
+      expect([data].flat()[0].url).toBe(siteUrl(path));
+    }
+  });
+});

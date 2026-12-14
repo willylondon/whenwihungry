@@ -1,10 +1,12 @@
-# Restaurant inquiries and editorial publishing: draft rollout
+# Restaurant review requests
 
-Status: **code deployed to protected synthetic staging; no production migration applied; enquiry intake disabled**.
+## Production status on 14 December 2026
 
-Update: the owner confirmed sign-in-required intake on 7 October. Production read-only inspection found unprotected profile roles and unrelated public write/RLS gaps; neither original migration is applied. See [current verification](launch-verification-2026-10-07.md) and the additional draft `20261007120640_verified_launch_security_baseline.sql`. All three drafts must pass hosted staging verification before production approval or intake enablement.
+Signed-in intake is enabled at `/get-reviewed`. The site owner monitors `/admin/requests` manually. Check pending requests first, then the in-review queue. Changing a status sends no email. To pause intake, set the production variable `REVIEW_REQUESTS_ENABLED` to `false` and redeploy. This also hides the admin queue. Keep existing rows and permissions intact.
 
-## Product decision to review
+The [October production release](production-release-2026-10-07.md) applied the database changes. Do not replay the original setup steps against production. December checks confirmed the production grants, role protection, owner/admin policies and one-open-request index. Synthetic hosted staging permission tests rolled back. Local browser tests with simulated Auth and Data API responses verified submission, reload, admin triage and owner status. Live checks covered signed-out redirects and the sign-in prompt. No production test inquiries were submitted.
+
+## Workflow
 
 The former `/get-reviewed` form only changed local UI state and discarded every request. This draft replaces it with **signed-in, durable requests**, using the existing Supabase backend and a private admin queue at `/admin/requests`. The owner confirmed the sign-in tradeoff: it gives each request an owner, allows private status lookup, blocks unauthenticated/anonymous-auth submissions, and supports database-enforced one-open-request-per-account backpressure. There is no anonymous mail endpoint. Accounts can still be abused, so this is not a replacement for provider abuse controls.
 
@@ -19,11 +21,11 @@ The form is disabled by default. `REVIEW_REQUESTS_ENABLED=true` is a **server-on
 - Intake states: `pending`, `in_review`, `closed`
 - Admin queue: `/admin/requests`, default pending, oldest first, 25 per page
 - Public owner status: `/get-reviewed`, signed-in view shows their latest request
-- Readiness/monitoring owner: **unassigned; the site owner must designate one before enablement**
+- Readiness/monitoring owner: site owner
 
 A success message requires a returned persisted request ID. Retrying uses the same primary key, with owner-scoped readback after a duplicate conflict. A separate partial unique index allows one open request per owner. If a read/write/permission/schema check fails, the form reports that receipt was not confirmed. Controlled fields retain entered details after an action error. An admin status change does not send a notification or promise coverage.
 
-## Exact staging preparation (operator action, not performed by this patch)
+## Historical setup for an empty staging project
 
 1. Select a dedicated disposable staging Supabase project. Verify its project reference and URL; never use production for fixtures. Preserve a read-only export of actual existing tables, constraints, grants, policies, functions and triggers. The repository's old SQL scripts are not a complete trustworthy production baseline. Do not replay them wholesale.
 2. Verify `public.profiles(id, role)` exists and `role` is server-controlled. With a regular account, prove that INSERT/UPDATE/UPSERT cannot grant `admin`, whether via a direct Data API request, user metadata, profile update, signup trigger, or a function. Verify admins can read their own role. If any path succeeds, **stop**; this draft's admin policies deliberately depend on a trusted profile role and cannot repair an unknown live access model.

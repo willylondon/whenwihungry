@@ -2081,3 +2081,18 @@ p { color: var(--ink-soft); font-size: 1rem; line-height: 1.65; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   a:hover img, a:hover { transform: none !important; }
 }
+
+#results { scroll-margin-top: 90px; }
+.map-panel, .map-list { min-width: 0; }
+.map-list summary { cursor: pointer; font-weight: 700; padding: 12px 0 20px; }
+.map-list .directory-results { display: grid; gap: 24px; }
+.rating-key { grid-column: 1 / -1; color: var(--ink-soft); line-height: 1.5; }
+@media (min-width: 641px) {
+  .directory-filters .rating-key { order: 1; }
+}
+.discovery-links, .personal-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 16px 0; }
+.discovery-links a, .personal-list a { text-decoration: underline; text-underline-offset: 4px; font-weight: 700; }
+.personal-list { padding: 0; }
+.personal-list li { justify-content: space-between; border-bottom: 1px solid var(--line); padding: 12px 0; }
+.personal-list .discovery-links { margin: 0; }
+.discovery-links button { cursor: pointer; font: inherit; }

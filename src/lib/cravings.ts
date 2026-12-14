@@ -5,7 +5,7 @@ export const CRAVING_COPY = {
     title: "Best Jerk Spots & Jerk Restaurants in Jamaica",
     h1: "Jerk Restaurants & Food Spots in Jamaica",
     capsule:
-      "Jamaica's best jerk chicken and jerk pork spots span roadside pimento-wood pans, heritage jerk centres in Boston Bay, and Kingston night grills. Compare verified listings across all 14 parishes with clearly separated WhenWiHungry critic verdicts."
+      "Jamaica's best jerk chicken and jerk pork spots span roadside pimento-wood pans, heritage jerk centres in Boston Bay, and Kingston night grills. Compare listings by parish with clearly separated WhenWiHungry critic verdicts."
   },
   seafood: {
     title: "Best Seafood Restaurants & Fish Spots in Jamaica",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Alfa_Slab_One, Libre_Franklin } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -12,8 +12,8 @@ import { serializeJsonLd } from "@/lib/security/json-ld";
 import "./globals.css";
 
 // Signboard slab for headlines, a sturdy grotesque for everything else.
-const display = Alfa_Slab_One({ subsets: ["latin"], weight: "400", variable: "--font-display" });
-const text = Libre_Franklin({ subsets: ["latin"], variable: "--font-text" });
+const display = localFont({ src: "./fonts/alfa-slab-one-latin-400-normal.woff2", weight: "400", variable: "--font-display" });
+const text = localFont({ src: "./fonts/libre-franklin-latin-wght-normal.woff2", weight: "100 900", variable: "--font-text" });
 
 const siteUrl = getSiteUrl();
 const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN?.trim();

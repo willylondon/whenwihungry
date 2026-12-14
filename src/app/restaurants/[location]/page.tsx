@@ -21,7 +21,7 @@ function parishForSlug(location: string) {
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { location } = await params;
   const parish = parishForSlug(location);
-  const displayName = getParishDisplayName(parish);
+  const displayName = parish === "kingston" ? "Greater Kingston" : getParishDisplayName(parish);
   const collection = `/restaurants/${parish.replace(/ /g, "-")}`;
   const query = normalizeBrowseParams(await searchParams);
   const results = (await getAllApprovedPlaces()).filter(place => isPlaceSafeForParishPage(place, parish));
@@ -41,12 +41,14 @@ export default async function LocationPage({ params, searchParams }: Props) {
   const { location } = await params;
   const query = normalizeBrowseParams(await searchParams);
   const parish = parishForSlug(location);
-  const displayName = getParishDisplayName(parish);
+  const displayName = parish === "kingston" ? "Greater Kingston" : getParishDisplayName(parish);
   const results = (await getAllApprovedPlaces()).filter(place => isPlaceSafeForParishPage(place, parish));
   const pagination = paginate(results, query.page);
+  const collection = `/restaurants/${parish.replace(/ /g, "-")}`;
+  const canonical = `${collection}${pagination.page > 1 ? `?page=${pagination.page}` : ""}`;
   const itemListSchema = {
     "@context": "https://schema.org", "@type": "ItemList",
-    name: `Restaurants in ${displayName}`, url: siteUrl(`/restaurants/${location}`), numberOfItems: results.length,
+    name: `Restaurants in ${displayName}`, url: siteUrl(canonical), numberOfItems: results.length,
     itemListElement: pagination.items.map((place, index) => ({
       "@type": "ListItem", position: pagination.offset + index + 1, url: siteUrl(`/places/${place.slug}`), name: place.name
     }))
@@ -56,18 +58,19 @@ export default async function LocationPage({ params, searchParams }: Props) {
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteUrl() },
       { "@type": "ListItem", position: 2, name: "Food spots", item: siteUrl("/browse") },
-      { "@type": "ListItem", position: 3, name: displayName, item: siteUrl(`/restaurants/${parish.replace(/ /g, "-")}`) }
+      { "@type": "ListItem", position: 3, name: displayName, item: siteUrl(canonical) }
     ]
   };
   return <section className="directory-page section">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd([itemListSchema, breadcrumbSchema]) }} />
     <div className="container">
       <SectionHeader headingLevel={1} heading={`Food spots in ${displayName}`} subtext="Directory listings, with our verdicts marked wherever we've reviewed." />
-      <LocationIntro location={location} displayName={displayName} resultCount={results.length} />
+      {parish === "kingston" && <p>Greater Kingston includes Kingston and St. Andrew. <a href="/browse?parish=Kingston">See Kingston parish only</a>.</p>}
+      <LocationIntro location={parish.replace(/ /g, "-")} displayName={displayName} resultCount={results.length} />
       <RelatedGuides parishSlug={parish.replace(/ /g, "-")} />
       <p className="result-summary">{results.length === 0 ? `No restaurants found in ${displayName} yet.` : `Showing ${pagination.offset + 1}–${pagination.offset + pagination.items.length} of ${results.length} food spots`}</p>
       <div className="location-results">{pagination.items.map(place => <PlaceListCard key={place.slug} place={place} />)}</div>
-      <Pagination path={`/restaurants/${location}`} params={query} page={pagination.page} totalPages={pagination.totalPages} />
+      <Pagination path={collection} params={query} page={pagination.page} totalPages={pagination.totalPages} />
     </div>
   </section>;
 }

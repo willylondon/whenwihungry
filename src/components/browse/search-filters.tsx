@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 type SearchFiltersProps = {
   parishes: string[];
@@ -17,14 +17,20 @@ type SearchFiltersProps = {
 export function SearchFilters({ activeCategory, activeParish, activePrice, activeQuery,
   activeRating, activeSort, activeView = "grid", categories, parishes }: SearchFiltersProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  // Streaming can insert results after the browser has already tried the fragment.
+  useEffect(() => {
+    if (window.location.hash === "#results") {
+      document.getElementById("results")?.scrollIntoView({ behavior: "instant" });
+    }
+  }, [activeView, activeQuery, activeParish, activeCategory, activePrice, activeRating, activeSort]);
   const activeCount = [activeParish, activeCategory, activePrice, activeRating, activeSort].filter(Boolean).length;
-  // Choices apply immediately; typing a search still waits for the Search button.
+  // A view switch applies the whole form. Let diners combine filters before submitting.
   const applyOnChange = (event: FormEvent<HTMLFormElement>) => {
     const target = event.target as HTMLElement;
-    if (target instanceof HTMLSelectElement || (target instanceof HTMLInputElement && target.type === "radio")) event.currentTarget.requestSubmit();
+    if (target instanceof HTMLInputElement && target.type === "radio") event.currentTarget.requestSubmit();
   };
   return (
-    <form action="/browse" method="get" className="filters card directory-filters" onChange={applyOnChange} key={[activeQuery, activeCategory, activeParish, activePrice, activeRating, activeSort, activeView].join("|")}>
+    <form action="/browse#results" method="get" className="filters card directory-filters" onChange={applyOnChange} key={[activeQuery, activeCategory, activeParish, activePrice, activeRating, activeSort, activeView].join("|")}>
       <div className="filter-head">
         <span className="eyebrow">Filter</span>
         <fieldset className="view-controls">
@@ -76,8 +82,9 @@ export function SearchFilters({ activeCategory, activeParish, activePrice, activ
           <option value="az">A to Z</option><option value="price-low">Price low to high</option><option value="price-high">Price high to low</option>
         </select>
       </label>
+        <small className="rating-key">Rating filters and sorts use approved community ratings and counts when available, otherwise public ratings with a known count. Critic scores are separate.</small>
       </div>
-      <button className="btn btn-primary" type="submit">Search</button>
+      <button className="btn btn-primary" type="submit">Show results</button>
     </form>
   );
 }
