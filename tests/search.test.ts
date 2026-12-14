@@ -6,6 +6,7 @@ vi.mock("@/lib/supabase/public", () => ({ createSupabasePublicClient: vi.fn(() =
 import { CatalogUnavailableError, searchRestaurants } from "@/lib/community";
 
 import type { Place } from "@/data/places";
+import { getFilteredPlaces } from "@/lib/places";
 import {
   buildRestaurantSearchDocument,
   rankPlacesForQuery,
@@ -35,6 +36,16 @@ function makePlace(record: SearchableRestaurantRecord): Place & { search_documen
     website: ""
   };
 }
+
+it("includes patty shops in the Patties guide without matching every bakery", () => {
+  const shops = [
+    makePlace({ name: "Juici Patties", category: "Jamaican" }),
+    makePlace({ name: "Spring", category: "Bakery", description: "Try the beef patty." }),
+    makePlace({ name: "Bread House", category: "Bakery" })
+  ];
+  expect(getFilteredPlaces({ category: "Patties" }, shops).map(place => place.name).sort())
+    .toEqual(["Juici Patties", "Spring"]);
+});
 
 const fixturePlaces = [
   makePlace({

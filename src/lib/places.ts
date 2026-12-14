@@ -68,6 +68,10 @@ export function getFilteredPlaces(filters: {
       !filterCategory ||
       placeCategory.includes(normalizedFilter) ||
       placeType.includes(normalizedFilter) ||
+      // Patty shops often use the broader Bakery or Jamaican category.
+      (normalizedFilter === "patties" && /\bpatt(?:y|ies)\b/i.test(
+        [place.name, placeCategory, placeType, place.description].join(" ")
+      )) ||
       (normalizedFilter === "local food" && (
         placeCategory.includes("jamaican") ||
         placeType.includes("jamaican") ||

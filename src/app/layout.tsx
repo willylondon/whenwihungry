@@ -9,7 +9,11 @@ import { Navbar } from "@/components/layout/navbar";
 
 import { getSiteUrl } from "@/lib/site-url";
 import { serializeJsonLd } from "@/lib/security/json-ld";
+import "@fontsource/anton/latin-400.css";
+import "@fontsource/permanent-marker/latin-400.css";
+import "lenis/dist/lenis.css";
 import "./globals.css";
+import "./edition.css";
 
 // Signboard slab for headlines, a sturdy grotesque for everything else.
 const display = localFont({ src: "./fonts/alfa-slab-one-latin-400-normal.woff2", weight: "400", variable: "--font-display" });

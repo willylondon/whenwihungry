@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 const FOOTER_LINKS: { heading: string; links: { href: string; label: string; external?: boolean }[] }[] = [
@@ -29,7 +28,7 @@ export function Footer() {
     <footer className="board-footer">
       <div className="board-footer-inner">
         <div className="board-footer-brand">
-          <Image src="/logo-header.png" alt="WhenWiHungry" width={136} height={80} style={{ marginBottom: 16 }} />
+          <Link href="/" className="wordmark" aria-label="WhenWiHungry home">When<span>Wi</span>Hungry</Link>
           <p>Jamaican food, reviewed honestly. No paid verdicts, and every hosted meal disclosed.</p>
         </div>
         {FOOTER_LINKS.map(section => <nav key={section.heading} aria-label={section.heading}>
@@ -44,6 +43,9 @@ export function Footer() {
         </nav>)}
       </div>
       <div className="board-footer-base">
+        <span>Cover and craving artwork created with AI. Review photos are from our visits.</span>
+        <a href="https://www.figma.com/community/file/1166831539721848736" rel="noreferrer">Solar icons by 480 Design</a>
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
         <span>© {new Date().getFullYear()} WhenWiHungry</span>
         <span>Critic reviews are the critic&apos;s own independent opinion. Spots without a verdict are listings only.</span>
       </div>

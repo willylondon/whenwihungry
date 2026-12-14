@@ -16,10 +16,10 @@ export function ReviewStory({ review }: { review: WrittenReview }) {
     <div className={styles.shell}>
       <header className={styles.header}>
         <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/reviews">Reviews</Link><span aria-hidden="true">/</span><span>{review.restaurant}</span></nav>
-        <p className={styles.kicker}>{review.restaurant}, {review.area}</p>
+        <p className={styles.kicker}>{review.restaurant} · {review.readingMinutes} minute read</p>
         <h1>{review.title}</h1>
         <p className={styles.dek}>{review.dek}</p>
-        <p className={styles.byline}>Words &amp; photographs by WhenWiHungry<br />Visited <time dateTime={review.visited}>{formatReviewDate(review.visited)}</time> · Published <time dateTime={review.published}>{formatReviewDate(review.published)}</time> · {review.readingMinutes} minute read</p>
+        <p className={styles.byline}>Words &amp; photographs by WhenWiHungry<br />Visited <time dateTime={review.visited}>{formatReviewDate(review.visited)}</time> · Published <time dateTime={review.published}>{formatReviewDate(review.published)}</time></p>
       </header>
       <figure className={styles.hero}><Image src={review.hero} alt={review.heroAlt} fill preload sizes="(max-width: 1180px) 100vw, 1180px" /></figure>
       <p className={styles.caption}>{review.heroCaption}</p>

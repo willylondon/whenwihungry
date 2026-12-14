@@ -70,3 +70,10 @@ describe("PlaceListCard production data contract", () => {
     expect(card.textContent).not.toContain("Watch Review");
   });
 });
+
+it("keeps the quick save button outside the navigation link", () => {
+  const doc = render({});
+  const save = doc.querySelector('button[aria-label="Save Fixture Food Spot"]');
+  expect(save).toBeTruthy();
+  expect(save?.closest("a")).toBeNull();
+});

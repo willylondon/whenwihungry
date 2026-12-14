@@ -6,8 +6,8 @@
 .breadcrumb { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.92rem; margin-bottom: 28px; color: var(--ink-soft); }
 .breadcrumb a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
 .breadcrumb a:hover { color: var(--red); }
-.kicker { margin: 0; color: var(--red) !important; font-size: 0.95rem; font-weight: 700; }
-.header h1 { font-family: var(--font-display-stack); font-weight: 400; font-size: clamp(2.5rem, 6.4vw, 4.75rem); line-height: 1.02; letter-spacing: -0.01em; margin: 12px 0 20px; color: var(--ink); }
+.kicker { margin: 0; color: var(--red-deep) !important; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; }
+.header h1 { font-family: var(--poster); text-transform: uppercase; font-weight: 400; font-size: clamp(2.65rem, 6.4vw, 5.75rem); line-height: 1.09; letter-spacing: -0.01em; margin: 12px 0 20px; color: var(--ink); }
 .dek { max-width: 46ch; font-size: clamp(1.15rem, 2vw, 1.35rem); line-height: 1.55; color: var(--ink-soft) !important; }
 .byline { font-size: 0.92rem; line-height: 1.7; margin-top: 20px; color: var(--ink-soft) !important; }
 .hero { position: relative; height: min(70vw, 680px); min-height: 320px; margin: 0; overflow: hidden; border-radius: 10px; background: var(--concrete); }
@@ -42,12 +42,13 @@
 .closing p:last-child { margin-bottom: 0; }
 .verdict { margin: 16px 0 6px 4px; }
 
-/* Feature (used on the reviews hub) */
-.feature { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0; width: min(1200px, calc(100% - 40px)); margin: 40px auto 24px; background: var(--concrete); border-radius: 12px; overflow: hidden; }
+/* Featured review */
+:global(.home-edition) .feature { margin-block: 0; }
+.feature { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0; width: min(1300px, 88.8%); margin: 40px auto 24px; background: var(--concrete); border-radius: 8px; overflow: hidden; }
 .featureImage { position: relative; min-height: 460px; }
-.featureImage img { object-fit: cover; }
+.featureImage img { object-fit: cover; object-position: center 58%; }
 .featureCopy { padding: clamp(28px, 4vw, 52px); align-self: center; }
-.featureCopy h2, .featureCopy h3 { color: var(--ink); font-family: var(--font-display-stack); font-weight: 400; font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.08; margin: 10px 0 16px; }
+.featureCopy h2, .featureCopy h3 { color: var(--ink); font-family: var(--poster); text-transform: uppercase; font-weight: 400; font-size: clamp(2.1rem, 3.8vw, 3.9rem); line-height: 1.08; margin: 10px 0 16px; }
 .featureCopy p { color: var(--ink-soft); line-height: 1.65; }
 .featureTitleLink { color: inherit; }
 .featureTitleLink:hover { color: var(--red); }
@@ -56,7 +57,7 @@
 .featureScores { display: flex; gap: 28px; margin: 18px 0 4px; padding: 12px 0; border-top: 1px solid #d6d2cb; border-bottom: 1px solid #d6d2cb; }
 .featureScores div { display: flex; flex-direction: column; gap: 2px; }
 .featureScores dt { font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
-.featureScores dd { margin: 0; font-family: var(--font-display-stack); font-size: 1.5rem; color: var(--ink); }
+.featureScores dd { margin: 0; font-family: var(--poster); font-size: 1.8rem; color: var(--ink); }
 .readLink { display: inline-flex; align-items: center; min-height: 48px; margin-top: 18px; padding: 0 22px; border-radius: 6px; background: var(--red); color: #fff; font-weight: 700; }
 .readLink:hover { background: var(--red-deep); }
 
@@ -78,7 +79,7 @@
   .scorecard dl div { flex: 1; }
 }
 @media (max-width: 760px) {
-  .feature { grid-template-columns: 1fr; margin: 24px auto; }
+  .feature { grid-template-columns: 1fr; margin: 24px auto; width: calc(100% - 36px); }
   .featureImage { min-height: 300px; }
   .header { padding-top: 24px; }
   .pair { gap: 12px; }

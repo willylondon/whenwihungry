@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { Pagination } from "@/components/browse/pagination";
 import { paginate, normalizeBrowseParams, pageHref } from "@/lib/browse-pagination";
@@ -162,26 +163,10 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }}
       />
       <div className="container">
-        <div className="section-heading directory-heading">
-          <div>
-            <h1>The honest shortlist</h1>
-            <p>Search by craving, dish or parish. No hype, just where to eat.</p>
-          </div>
-          <strong>{results.length} food spots</strong>
+        <div className="directory-heading">
+          <h1>The honest shortlist</h1>
+          <Link href="/nearby"><Icon name="map-point" /> Near me</Link>
         </div>
-        
-        <nav className="discovery-links" aria-label="Personal discovery">
-          <Link href="/saved">Saved spots</Link>
-          <Link href="/nearby">Find spots near me</Link>
-        </nav>
-        <FilterChips />
-        <nav className="filter-chips-container" aria-label="Craving guides">
-          {featuredCravings.map(({ slug, label }) => <Link className="filter-chip" key={slug} href={cravingHref(slug)}>{label} guide</Link>)}
-        </nav>
-
-        {/* ── Category SEO Intro Copy ── */}
-        <CategoryIntro category={params.category} resultCount={results.length} />
-        
         <SearchFilters
           activeCategory={params.category}
           activeParish={parish}
@@ -193,22 +178,27 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
           categories={categories}
           parishes={getParishStats(allPlaces).map((item) => item.name)}
         />
+        <FilterChips />
         <div id="results" tabIndex={-1}>
-        {searchText && results.length > 0 && results.every(isLooseMatch) && <p className="search-notice" role="status">
-          No spots mention &ldquo;{searchText}&rdquo; yet{parish ? ` in ${parish}` : ""}. These are related spots that might scratch the itch.
-        </p>}
-        {results.length > 0 && <p className="result-summary" role="status">Showing {pagination.offset + 1}–{pagination.offset + pagination.items.length} of {results.length} food spots</p>}
-        <div className={`results-shell view-${view}`}>
-          {view === "map" && results.length > 0 && <div className="map-panel">
-            <MapViewWrapper places={pagination.items.map(({ slug, name, area, parish, lat, lng }) => ({ slug, name, area, parish, lat, lng }))} />
-            <p className="result-summary">Pins show places on this page with known coordinates.</p>
-          </div>}
-          {view === "map" && results.length > 0
-            ? <details className="map-list" open><summary>Listings on this page ({pagination.items.length})</summary>{cards}</details>
-            : cards}
-        </div>
+          {searchText && results.length > 0 && results.every(isLooseMatch) && <p className="search-notice" role="status">
+            No spots mention &ldquo;{searchText}&rdquo; yet{parish ? ` in ${parish}` : ""}. These are related spots that might scratch the itch.
+          </p>}
+          {results.length > 0 && <p className="result-summary" role="status">Showing {pagination.offset + 1}–{pagination.offset + pagination.items.length} of {results.length} food spots</p>}
+          <div className={`results-shell view-${view}`}>
+            {view === "map" && results.length > 0 && <div className="map-panel">
+              <MapViewWrapper places={pagination.items.map(({ slug, name, area, parish, lat, lng }) => ({ slug, name, area, parish, lat, lng }))} />
+              <p className="result-summary">Pins show places on this page with known coordinates.</p>
+            </div>}
+            {view === "map" && results.length > 0
+              ? <details className="map-list" open><summary>Listings on this page ({pagination.items.length})</summary>{cards}</details>
+              : cards}
+          </div>
         </div>
         <Pagination path="/browse" params={params} page={pagination.page} totalPages={pagination.totalPages} />
+        <nav className="guide-links" aria-label="Craving guides">
+          {featuredCravings.map(({ slug, label }) => <Link key={slug} href={cravingHref(slug)}>{label} guide <Icon name="arrow-right-up" size={17} /></Link>)}
+        </nav>
+        <CategoryIntro category={params.category} />
       </div>
     </section>
   );
@@ -216,7 +206,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
 
 // ── Category SEO Intro Copy ────────────────────────────────────────
 
-function CategoryIntro({ category }: { category?: string; resultCount?: number }) {
+function CategoryIntro({ category }: { category?: string }) {
   const key = category?.toLowerCase() ?? "";
   const intro = Object.hasOwn(CATEGORY_INTRO, key) ? CATEGORY_INTRO[key] : null;
   if (!intro) return null;

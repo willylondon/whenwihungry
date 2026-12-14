@@ -9,7 +9,7 @@ export function SpotsRail({ places }: { places: PlaceV2[] }) {
     <div className="section-heading">
       <div>
         <h2 id="spots-rail-heading">Spots worth a look</h2>
-        <p>A different corner of Jamaica in every card. Not reviewed yet, but on our radar.</p>
+        <p>On our radar, still waiting for a verdict.</p>
       </div>
       <Link className="spots-rail-all" href="/browse">Browse all food spots</Link>
     </div>

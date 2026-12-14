@@ -92,17 +92,14 @@ export default async function CravingPage({ params, searchParams }: Props) {
         <SectionHeader
           headingLevel={1}
           heading={heading}
-          subtext="Directory listings across Jamaica, with WhenWiHungry critic verdicts marked wherever we've visited."
         />
         <div className="location-intro">
-          <p>{capsule}</p>
           <p>
             <Link href={`/browse?category=${encodeURIComponent(category.toLowerCase())}`}>
               Filter {category.toLowerCase()} spots by parish or map view →
             </Link>
           </p>
         </div>
-        <RelatedGuides craving={key} />
         <p className="result-summary">
           {results.length === 0
             ? `No ${category.toLowerCase()} spots listed yet.`
@@ -119,6 +116,8 @@ export default async function CravingPage({ params, searchParams }: Props) {
           page={pagination.page}
           totalPages={pagination.totalPages}
         />
+        <div className="location-intro"><p>{capsule}</p></div>
+        <RelatedGuides craving={key} />
       </div>
     </section>
   );

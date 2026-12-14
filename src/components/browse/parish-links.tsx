@@ -1,32 +1,26 @@
-import Image from "next/image";
+import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import type { PlaceV2 } from "@/lib/community";
-import { hasListingPhoto } from "@/lib/image-config";
 import { getAllParishNames, getParishDisplayName, isPlaceSafeForParishPage } from "@/lib/location-validation";
-import { getFilteredPlaces } from "@/lib/places";
 
 export function ParishLinks({ places }: { places: PlaceV2[] }) {
-  // Recommendation order, so each parish's cover is one of its best-presented spots.
-  const ranked = getFilteredPlaces({}, places) as PlaceV2[];
   const parishes = getAllParishNames().map(parish => {
     const inParish = places.filter(place => isPlaceSafeForParishPage(place, parish));
     return {
       parish,
       name: parish === "kingston" ? "Greater Kingston" : getParishDisplayName(parish),
-      count: inParish.length,
-      cover: ranked.find(place => hasListingPhoto(place.image) && inParish.includes(place))
+      count: inParish.length
     };
   }).filter(parish => parish.count > 0).sort((a, b) => b.count - a.count);
-  if (!parishes.length) return null;
-  return <section className="section container" aria-labelledby="parish-heading">
+
+  return <section className="section container" id="parishes" aria-labelledby="parish-heading">
     <div className="section-heading"><div>
-      <h2 id="parish-heading">Eat your way around the island</h2>
-      <p>Pick a parish. Greater Kingston covers the whole metro area, including its St. Andrew neighbourhoods.</p>
+      <h2 id="parish-heading">Explore by parish</h2>
+      <p>{parishes.length ? "Greater Kingston includes Kingston and St. Andrew." : "Parish listings are temporarily unavailable."}</p>
     </div></div>
-    <nav aria-label="Restaurants by parish" className="parish-grid">
-      {parishes.map(({ parish, name, count, cover }) => <Link className="parish-card" key={parish} href={`/restaurants/${parish.replace(/ /g, "-")}`}>
-        {cover && <Image src={cover.image} alt="" fill sizes="(max-width: 640px) 50vw, 240px" />}
-        <span className="parish-card-text"><strong>{name}</strong><span>{count} food {count === 1 ? "spot" : "spots"}</span></span>
+    <nav aria-label="Restaurants by parish" className="parish-index">
+      {parishes.map(({ parish, name, count }) => <Link key={parish} href={`/restaurants/${parish.replace(/ /g, "-")}`}>
+        <strong>{name}</strong><span>{count} {count === 1 ? "spot" : "spots"}</span><Icon name="arrow-right-up" />
       </Link>)}
     </nav>
   </section>;

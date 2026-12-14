@@ -12,8 +12,8 @@ export function RatingExplainer() {
   return <section className="section band-concrete" aria-labelledby="verdicts-heading">
     <div className="container">
       <div className="section-heading"><div>
-        <h2 id="verdicts-heading">Four verdicts, no star soup</h2>
-        <p>Every review ends on one plain call. Star ratings in the directory come from public sources and are labelled that way.</p>
+        <h2 id="verdicts-heading">How we rate it</h2>
+        <p>These are the critic’s calls. The directory shows public and community ratings separately.</p>
       </div></div>
       <ul className="verdict-guide">
         {VERDICTS.map(verdict => <li key={verdict.code}>

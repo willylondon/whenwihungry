@@ -47,3 +47,19 @@ describe("browse navigation and accessibility", () => {
     expect(doc.body.textContent).not.toContain("food spots to explore");
   });
 });
+
+describe("food guide cover", () => {
+  it("serves search and a dish guide before hydration", () => {
+    const doc = dom(renderToStaticMarkup(<HeroSection foodSpotCountLabel="400+" />));
+    expect(doc.querySelector('form[role="search"]')?.getAttribute("action")).toBe("/browse");
+    expect(doc.querySelector('a[href="/cravings/jerk"]')?.textContent).toContain("Jerk chicken");
+    expect(doc.querySelector('a[href="/browse"]')?.textContent).toContain("400+");
+    expect(doc.querySelector('a[href="/nearby"]')).toBeTruthy();
+  });
+  it("uses a native disclosure for optional filters and labels each view", () => {
+    const doc = dom(renderToStaticMarkup(<SearchFilters categories={["Jerk"]} parishes={["Kingston"]} />));
+    expect(doc.querySelector("details summary")?.textContent).toContain("Filters");
+    expect(doc.querySelectorAll("details select")).toHaveLength(5);
+    expect(doc.querySelectorAll('fieldset label input[type="radio"]')).toHaveLength(3);
+  });
+});

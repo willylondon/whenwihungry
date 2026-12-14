@@ -5,20 +5,20 @@ import { VerdictBadge } from "@/components/ui/verdict-badge";
 import styles from "./food-story.module.css";
 
 /** Large editorial feature for one written review. */
-export function ReviewFeature({ review, kicker, headingLevel = 2 }: { review: WrittenReview; kicker: string; headingLevel?: 2 | 3 }) {
+export function ReviewFeature({ review, kicker, headingLevel = 2, eager = false }: { review: WrittenReview; kicker: string; eager?: boolean; headingLevel?: 2 | 3 }) {
   const Heading = `h${headingLevel}` as const;
   const titleId = `review-feature-${review.slug}`;
   return <section className={styles.feature} aria-labelledby={titleId}>
     <Link href={review.path} className={styles.featureImage} tabIndex={-1} aria-hidden="true">
-      <Image src={review.hero} alt="" fill sizes="(max-width: 760px) 100vw, 590px" />
+      <Image src={review.hero} alt="" fill loading={eager ? "eager" : "lazy"} sizes="(max-width: 760px) 100vw, 690px" />
     </Link>
     <div className={styles.featureCopy}>
-      <p className={styles.kicker}>{kicker}</p>
+      <p className={styles.kicker}>{kicker} · {review.restaurant}</p>
       <Heading id={titleId}><Link href={review.path} className={styles.featureTitleLink}>{review.title}</Link></Heading>
       <p>{review.teaser}</p>
       <VerdictBadge verdict={review.verdict} />
       <ReviewScores review={review} />
-      <p className={styles.featureDisclosure}>{review.restaurant}, visited {formatReviewDate(review.visited)}.{review.hosted && review.disclosureShort ? ` ${review.disclosureShort}.` : ""}</p>
+      <p className={styles.featureDisclosure}>Visited {formatReviewDate(review.visited)}.{review.hosted && review.disclosureShort ? ` ${review.disclosureShort}.` : ""}</p>
       <Link href={review.path} className={styles.readLink}>Read the full review</Link>
     </div>
   </section>;

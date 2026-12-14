@@ -66,11 +66,11 @@ export default async function LocationPage({ params, searchParams }: Props) {
     <div className="container">
       <SectionHeader headingLevel={1} heading={`Food spots in ${displayName}`} subtext="Directory listings, with our verdicts marked wherever we've reviewed." />
       {parish === "kingston" && <p>Greater Kingston includes Kingston and St. Andrew. <a href="/browse?parish=Kingston">See Kingston parish only</a>.</p>}
-      <LocationIntro location={parish.replace(/ /g, "-")} displayName={displayName} resultCount={results.length} />
-      <RelatedGuides parishSlug={parish.replace(/ /g, "-")} />
       <p className="result-summary">{results.length === 0 ? `No restaurants found in ${displayName} yet.` : `Showing ${pagination.offset + 1}–${pagination.offset + pagination.items.length} of ${results.length} food spots`}</p>
       <div className="location-results">{pagination.items.map(place => <PlaceListCard key={place.slug} place={place} />)}</div>
       <Pagination path={collection} params={query} page={pagination.page} totalPages={pagination.totalPages} />
+      <LocationIntro location={parish.replace(/ /g, "-")} displayName={displayName} resultCount={results.length} />
+      <RelatedGuides parishSlug={parish.replace(/ /g, "-")} />
     </div>
   </section>;
 }

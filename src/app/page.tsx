@@ -1,4 +1,5 @@
-import { ReviewCard } from "@/components/reviews/review-feature";
+import { CoverMotion } from "@/components/home/cover-motion";
+import { ReviewCard, ReviewFeature } from "@/components/reviews/review-feature";
 import { getWrittenReviewForPlace, latestWrittenReview, writtenReviews } from "@/data/reviews";
 import { ParishLinks } from "@/components/browse/parish-links";
 import { SpotsRail } from "@/components/home/spots-rail";
@@ -46,9 +47,12 @@ export default async function HomePage() {
   const latestReviews = [...reviewed].sort((a, b) => Date.parse(b.published_at || b.reviewed_at || "1970-01-01") - Date.parse(a.published_at || a.reviewed_at || "1970-01-01")).slice(0, 6);
 
   return (
-    <div>
-      <HeroSection foodSpotCountLabel={foodSpotCountLabel} latestReview={latestWrittenReview} />
+    <div className="home-edition">
+      <CoverMotion />
+      <HeroSection foodSpotCountLabel={foodSpotCountLabel} />
       {unavailable && <section className="container service-state" role="status"><h2>Directory temporarily unavailable</h2><p>We couldn’t load the food spots. Please try again shortly.</p><Link className="btn btn-secondary" href="/browse">Try the directory</Link></section>}
+      <CategorySection />
+      {latestWrittenReview && <ReviewFeature review={latestWrittenReview} kicker="Latest review" />}
       {writtenReviews.length > 1 && <section className="section" aria-labelledby="more-reviews-heading">
         <div className="container">
           <div className="section-heading"><div><h2 id="more-reviews-heading">More reviews</h2></div><Link className="spots-rail-all" href="/reviews">All reviews</Link></div>
@@ -56,9 +60,8 @@ export default async function HomePage() {
         </div>
       </section>}
       {latestReviews.length > 0 && <LatestReviews places={latestReviews} variant="reviews" />}
-      {!unavailable && <SpotsRail places={pickSpotsWorthALook(allPlaces.filter(place => !isCriticReviewed(place) && !getWrittenReviewForPlace(place.slug)))} />}
-      {!unavailable && <ParishLinks places={allPlaces} />}
-      <CategorySection />
+      {!unavailable && <SpotsRail places={pickSpotsWorthALook(allPlaces.filter(place => !isCriticReviewed(place) && !getWrittenReviewForPlace(place.slug)), 4)} />}
+      <ParishLinks places={allPlaces} />
       <AboutSection />
       <RatingExplainer />
       <GetReviewedCta />

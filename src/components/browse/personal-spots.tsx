@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
 import { useState, useSyncExternalStore } from "react";
 
 const key = "wwh.saved.v1";
@@ -26,7 +27,7 @@ function useSaved() {
   return useSyncExternalStore(subscribe, snapshot, () => null);
 }
 
-export function SaveSpot({ slug, inList = false }: { slug: string; inList?: boolean }) {
+export function SaveSpot({ slug, inList = false, cardName }: { slug: string; inList?: boolean; cardName?: string }) {
   const raw = useSaved();
   const [failed, setFailed] = useState(false);
   const saved = savedSlugs(raw ?? "[]").has(slug);
@@ -40,6 +41,13 @@ export function SaveSpot({ slug, inList = false }: { slug: string; inList?: bool
       setFailed(false);
     } catch { setFailed(true); }
   }
+  if (cardName) return <>
+    <button type="button" className="spot-bookmark" aria-label={`Save ${cardName}`} aria-pressed={saved}
+      disabled={raw === null} onClick={toggle} title={saved ? "Remove from saved" : "Save spot"}>
+      <Icon name="bookmark" />
+    </button>
+    {failed && <p role="alert">Couldn’t save this spot in this browser.</p>}
+  </>;
   return <div className="discovery-links">
     <button className="place-action" type="button" disabled={raw === null} aria-pressed={saved} onClick={toggle}>{saved ? "Remove from saved" : "Save spot"}</button>
     {!inList && <Link href="/saved">Saved spots</Link>}

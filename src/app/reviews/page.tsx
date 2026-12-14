@@ -51,12 +51,11 @@ export default async function ReviewsPage() {
       <header className="reviews-hub-header container">
         <h1>Real visits. Honest verdicts.</h1>
         <p>
-          Every written review is based on an actual visit, with photos from our table. Invitations, discounts and
-          complimentary meals are disclosed at the top of the review, never hidden.
+          Photos from our table, stories from our visits. We disclose invitations, discounts and complimentary meals up front.
         </p>
       </header>
 
-      {latest && <ReviewFeature review={latest} kicker="Latest review" />}
+      {latest && <ReviewFeature review={latest} kicker="Latest review" eager />}
 
       {earlier.length > 0 && (
         <section className="section container" aria-labelledby="earlier-reviews-heading">
