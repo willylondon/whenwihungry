@@ -41,6 +41,11 @@
 .closing p { color: var(--on-board) !important; }
 .closing p:last-child { margin-bottom: 0; }
 .verdict { margin: 16px 0 6px 4px; }
+.film video { display: block; width: min(100%, 390px); height: auto; aspect-ratio: 9 / 16; margin: 0 auto 28px; border-radius: 10px; background: var(--ink); }
+.details { margin: 16px 0 0; font-size: 1rem; line-height: 1.65; }
+.details summary { cursor: pointer; font-weight: 700; color: var(--red-deep); }
+.details p, .details li { margin-top: 12px; }
+.details a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Featured review */
 :global(.home-edition) .feature { margin-block: 0; }
@@ -54,7 +59,7 @@
 .featureTitleLink:hover { color: var(--red); }
 .featureDisclosure { font-size: 0.92rem; margin-top: 12px; }
 .featureCopy :global(.verdict-sign) { margin: 12px 0 6px 4px; }
-.featureScores { display: flex; gap: 28px; margin: 18px 0 4px; padding: 12px 0; border-top: 1px solid #d6d2cb; border-bottom: 1px solid #d6d2cb; }
+.featureScores { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 18px 0 4px; padding: 12px 0; border-top: 1px solid #d6d2cb; border-bottom: 1px solid #d6d2cb; }
 .featureScores div { display: flex; flex-direction: column; gap: 2px; }
 .featureScores dt { font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
 .featureScores dd { margin: 0; font-family: var(--poster); font-size: 1.8rem; color: var(--ink); }
@@ -77,6 +82,7 @@
   .scorecard { position: static; grid-row: 1; }
   .scorecard dl { display: flex; gap: 28px; }
   .scorecard dl div { flex: 1; }
+  .scorecard dl:has(> div:nth-child(3)) { display: block; }
 }
 @media (max-width: 760px) {
   .feature { grid-template-columns: 1fr; margin: 24px auto; width: calc(100% - 36px); }

@@ -1,3 +1,4 @@
+import { dreamCatcherReview } from "./dream-catcher-falmouth";
 import { rokReview } from "./rok-hotel";
 import type { WrittenReview } from "./types";
 
@@ -7,7 +8,7 @@ export type { ReviewBlock, ReviewPhoto, ReviewVerdict, WrittenReview } from "./t
  * Every published written review, newest first. Adding a review = add its data
  * file here plus its story page; the hub, homepage and sitemap pick it up.
  */
-export const writtenReviews: readonly WrittenReview[] = [rokReview]
+export const writtenReviews: readonly WrittenReview[] = [dreamCatcherReview, rokReview]
   .slice()
   .sort((a, b) => b.published.localeCompare(a.published));
 

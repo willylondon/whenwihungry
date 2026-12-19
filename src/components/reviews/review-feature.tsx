@@ -19,6 +19,11 @@ export function ReviewFeature({ review, kicker, headingLevel = 2, eager = false 
       <VerdictBadge verdict={review.verdict} />
       <ReviewScores review={review} />
       <p className={styles.featureDisclosure}>Visited {formatReviewDate(review.visited)}.{review.hosted && review.disclosureShort ? ` ${review.disclosureShort}.` : ""}</p>
+      {review.shortReview && <details className={styles.details}>
+        <summary>Read the short review</summary>
+        {review.disclosure && <p><strong>{review.disclosure}</strong></p>}
+        {review.shortReview.map(text => <p key={text}>{text}</p>)}
+      </details>}
       <Link href={review.path} className={styles.readLink}>Read the full review</Link>
     </div>
   </section>;

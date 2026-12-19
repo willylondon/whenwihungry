@@ -33,6 +33,18 @@ export function ReviewStory({ review }: { review: WrittenReview }) {
             <h2>{review.closing.heading}</h2>
             {review.closing.paragraphs.map((text, index) => <p key={index}>{index === 0 && review.closing.scoresLine && <><strong>{review.closing.scoresLine}</strong> </>}{text}</p>)}
           </div>
+          {review.video && <section className={styles.film}>
+            <h2>{review.video.title}</h2>
+            <p>{review.video.caption}</p>
+            <video controls playsInline preload="none" width={720} height={1280} aria-label={review.video.title} poster={review.video.poster} src={review.video.src}>
+              <track kind="captions" src={review.video.captions} srcLang="en" label="English" />
+              <a href={review.video.src}>Open the review video</a>
+            </video>
+          </section>}
+          {review.sources && <details className={styles.details}>
+            <summary>Sources and further reading</summary>
+            <ul>{review.sources.map(source => <li key={source.href}><a href={source.href}>{source.label}</a></li>)}</ul>
+          </details>}
         </div>
         <aside className={styles.scorecard} aria-labelledby="visit-details">
           <p className={styles.kicker}>The visit, at a glance</p>

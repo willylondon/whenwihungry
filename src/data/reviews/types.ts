@@ -43,6 +43,9 @@ export type WrittenReview = {
   disclosureShort?: string;
   /** Shown before the story when present. Required in practice for hosted visits. */
   disclosure?: string;
+  shortReview?: readonly string[];
+  video?: { src: string; poster: string; captions: string; title: string; caption: string };
+  sources?: readonly { label: string; href: string }[];
   body: readonly ReviewBlock[];
   closing: { heading: string; scoresLine?: string; paragraphs: readonly string[] };
   /** Facts for the "at a glance" sidebar. */
