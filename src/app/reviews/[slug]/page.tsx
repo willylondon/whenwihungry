@@ -48,8 +48,7 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
     publisher: { "@type": "Organization", "@id": siteUrl("/#organization"), name: "WhenWiHungry", url: siteUrl() },
     mainEntityOfPage: siteUrl(review.path),
     itemReviewed: restaurant,
-    // A plain-language verdict rather than an invented numeric rating.
-    abstract: `WhenWiHungry verdict: ${VERDICT_LABELS[review.verdict].label}`
+    abstract: review.verdict ? `WhenWiHungry verdict: ${VERDICT_LABELS[review.verdict].label}` : review.closing.heading
   };
   const breadcrumbSchema = {
     "@context": "https://schema.org",

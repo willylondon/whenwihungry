@@ -33,7 +33,8 @@ export type WrittenReview = {
   published: string;
   visited: string;
   readingMinutes: number;
-  verdict: ReviewVerdict;
+  /** Omit for a scored review that leaves the value judgement to readers. */
+  verdict?: ReviewVerdict;
   hero: string;
   heroAlt: string;
   heroCaption: string;
