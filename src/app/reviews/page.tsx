@@ -1,3 +1,4 @@
+import { CompareLink } from "@/components/reviews/review-links";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { ReviewCard, ReviewFeature } from "@/components/reviews/review-feature";
@@ -56,6 +57,8 @@ export default async function ReviewsPage() {
       </header>
 
       {latest && <ReviewFeature review={latest} kicker="Latest review" eager />}
+
+      <div className="container"><CompareLink /></div>
 
       {earlier.length > 0 && (
         <section className="section container" aria-labelledby="earlier-reviews-heading">

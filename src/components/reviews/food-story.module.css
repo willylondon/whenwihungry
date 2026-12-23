@@ -93,3 +93,59 @@
   .closing { padding: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .cardImage img { transition: none; } }
+
+/* Reader actions and onward links share the typography of the review pages. */
+.tools { margin: 28px 0; }
+.tools .kicker { margin-bottom: 10px; }
+.tools :global(.share-pill) { min-height: 44px; }
+.tools input { min-width: 0; width: 100%; }
+.links { padding-block: 24px; margin: 24px auto; border-top: 3px solid var(--ink); color: var(--ink); container-type: inline-size; }
+:global(.place-sections) .links { width: 100%; margin: 0; padding-bottom: 0; }
+.linksHead { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; justify-content: space-between; margin-bottom: 18px; }
+.linksHead h2 { font: 400 clamp(1.5rem, 3vw, 2rem)/1.15 var(--font-display-stack); margin: 0; color: var(--ink); }
+.linksHead a, .prose p a { color: var(--red-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.stories { display: grid; gap: 22px 36px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 355px), 1fr)); }
+.storyLink, .compareLink { display: flex; align-items: center; gap: 18px; color: var(--ink); text-decoration: none; }
+.storyLink img { width: clamp(84px, 18cqw, 112px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; flex: none; }
+.storyLink small, .compareLink small { display: block; font-size: .75rem; font-weight: 800; line-height: 1.4; color: var(--red-deep); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 6px; }
+.storyLink strong, .compareLink strong { display: block; font: 400 1.25rem/1.2 var(--font-display-stack); text-wrap: pretty; }
+.storyLink:hover strong, .compareLink:hover strong, .linksHead a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.compareLink { margin: 32px auto; padding: 20px 26px; background: var(--ink); color: #fff; border-radius: 8px; gap: 24px; }
+.compareLink small, .compareLink > span:last-child { color: var(--yellow); }
+.compareLink strong { font-size: clamp(1.3rem, 2.5vw, 1.9rem); color: white; }
+.compareLink > span:last-child { font-size: 2rem; margin-left: auto; }
+.thumbs { display: flex; gap: 4px; border-radius: 5px; overflow: hidden; flex: none; }
+.thumbs img { width: 82px; height: 82px; object-fit: cover; }
+.comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.comparison figure { margin: 0; }
+.comparison img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; }
+.comparison figcaption { margin-top: 12px; color: var(--ink-soft); font-weight: 600; }
+.comparison strong { display: block; color: var(--ink); font: 400 clamp(1.2rem, 3vw, 1.7rem)/1.25 var(--font-display-stack); }
+.comparisonBody .scorecard { position: static; }
+.comparisonBody .wide img { object-position: center 86%; }
+.topReviews { display: flex; align-items: baseline; gap: 8px 22px; flex-wrap: wrap; margin: 16px 0 24px; padding-block: 12px; border-block: 1px solid var(--line); font-weight: 700; font-size: .94rem; }
+.topReviews a { color: var(--red-deep); text-decoration: underline; text-underline-offset: 3px; }
+.topReviews a:first-child { color: var(--ink); font-family: var(--font-display-stack); font-weight: 400; font-size: 1.14rem; text-decoration: none; }
+@media (max-width: 650px) {
+  .topReviews { gap: 12px 20px; }
+  .topReviews a:first-child { width: 100%; }
+  .tools :global(.share-row) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tools :global(.share-pill) { justify-content: center; }
+  .tools :global(.share-row) input { grid-column: 1/-1; }
+  .tools :global(.share-row) > button:nth-child(3) { grid-column: 1/-1; }
+}
+@media (max-width: 900px) {
+  .comparisonBody .scorecard { grid-row: auto; }
+}
+@media (max-width: 650px) {
+  .thumbs { width: 78px; display: grid; }
+  .thumbs img { width: 78px; height: 60px; }
+  .compareLink { padding: 16px; gap: 14px; }
+  .compareLink > span:last-child { display: none; }
+  .storyLink { gap: 14px; }
+  .storyLink strong, .compareLink strong { font-size: 1.12rem; }
+  .comparison { gap: 10px; }
+  .comparison img { aspect-ratio: 4/5; }
+  .comparison figcaption { font-size: .9rem; }
+  .comparison strong { font-size: 1.05rem; }
+}

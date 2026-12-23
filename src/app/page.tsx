@@ -1,3 +1,4 @@
+import { CompareLink } from "@/components/reviews/review-links";
 import { CoverMotion } from "@/components/home/cover-motion";
 import { ReviewCard, ReviewFeature } from "@/components/reviews/review-feature";
 import { getWrittenReviewForPlace, latestWrittenReview, writtenReviews } from "@/data/reviews";
@@ -53,6 +54,7 @@ export default async function HomePage() {
       {unavailable && <section className="container service-state" role="status"><h2>Directory temporarily unavailable</h2><p>We couldn’t load the food spots. Please try again shortly.</p><Link className="btn btn-secondary" href="/browse">Try the directory</Link></section>}
       <CategorySection />
       {latestWrittenReview && <ReviewFeature review={latestWrittenReview} kicker="Latest review" />}
+      <div className="container"><CompareLink /></div>
       {writtenReviews.length > 1 && <section className="section" aria-labelledby="more-reviews-heading">
         <div className="container">
           <div className="section-heading"><div><h2 id="more-reviews-heading">More reviews</h2></div><Link className="spots-rail-all" href="/reviews">All reviews</Link></div>

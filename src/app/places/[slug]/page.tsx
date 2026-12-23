@@ -1,3 +1,5 @@
+import { ReviewLinks } from "@/components/reviews/review-links";
+import { StoryLink } from "@/components/reviews/article-tools";
 import { SaveSpot } from "@/components/browse/personal-spots";
 import { normalizeParish, getParishDisplayName } from "@/lib/location-validation";
 import type { Metadata } from "next";
@@ -128,11 +130,11 @@ export default async function PlacePage({ params }: PlacePageProps) {
             <h2 id="written-review-heading"><Link href={written.path}>{written.title}</Link></h2>
             <p>{written.teaser}</p>
             <dl className="place-written-scores">
-              <div><dt>Verdict</dt><dd><VerdictBadge verdict={written.verdict} size="sm" /></dd></div>
+              {written.verdict && <div><dt>Verdict</dt><dd><VerdictBadge verdict={written.verdict} size="sm" /></dd></div>}
               {written.scores.map(score => <div key={score.label}><dt>{score.label}</dt><dd>{score.value}</dd></div>)}
             </dl>
             <p className="rating-provenance">Visited {formatReviewDate(written.visited)}{written.hosted && written.disclosureShort ? ` · ${written.disclosureShort}` : ""}</p>
-            <Link className="btn btn-primary" href={written.path}>Read the full review</Link>
+            <StoryLink source="directory" className="btn btn-primary" href={written.path}>Read the full review</StoryLink>
           </section>}
           {hasCriticReview && <section className="place-panel" aria-labelledby="critic-heading">
             <span className="eyebrow">Critic verdict</span>
@@ -158,6 +160,7 @@ export default async function PlacePage({ params }: PlacePageProps) {
             <ul>{place.hours.map((line, index) => <li key={index}>{line}</li>)}</ul>
             <p>Hours can change. Confirm with the restaurant before travelling.</p>
           </section>}
+          <ReviewLinks parish={parish.replace(/ /g, "-")} exclude={written?.slug} />
           <ReviewSection returnPath={`/places/${place.slug}#leave-review-heading`} restaurantId={place.id} reviews={reviews} reviewsUnavailable={reviewsUnavailable} />
         </div>
         <aside className="place-panel review-sidebar" aria-labelledby="quick-hits-heading">

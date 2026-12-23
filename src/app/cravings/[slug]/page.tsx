@@ -10,6 +10,7 @@ import { paginate, normalizeBrowseParams, pageHref } from "@/lib/browse-paginati
 import { serializeJsonLd } from "@/lib/security/json-ld";
 import { siteUrl } from "@/lib/site-url";
 import { CRAVING_COPY, cravingHref, cravingSlugForCategory, getCravingCategory } from "@/lib/cravings";
+import { ReviewLinks } from "@/components/reviews/review-links";
 import { RelatedGuides } from "@/components/guides/related-guides";
 
 type Props = {
@@ -116,6 +117,7 @@ export default async function CravingPage({ params, searchParams }: Props) {
           page={pagination.page}
           totalPages={pagination.totalPages}
         />
+        <ReviewLinks />
         <div className="location-intro"><p>{capsule}</p></div>
         <RelatedGuides craving={key} />
       </div>

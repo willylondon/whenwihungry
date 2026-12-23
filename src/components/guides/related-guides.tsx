@@ -7,6 +7,9 @@ type GuideTopic = { parishSlug: string } | { craving: CravingSlug } | { placeSlu
 export function RelatedGuides(topic: GuideTopic) {
   const guides = editorialGuides.filter(guide => {
     if ("parishSlug" in topic) return guide.parishSlug === topic.parishSlug;
+    if (guide.kind === "comparison") {
+      return "placeSlug" in topic && guide.reviews.some(review => "placeSlug" in review && review.placeSlug === topic.placeSlug);
+    }
     if ("craving" in topic) return guide.craving === topic.craving;
     return guide.stops.some(stop => stop.placeSlug === topic.placeSlug);
   });

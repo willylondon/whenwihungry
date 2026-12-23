@@ -69,5 +69,6 @@ export const devonHouseReview = {
     officialLink: { href: "https://www.devonhouseja.com/restaurantsandshops/the-steak-house-on-the-verandah", label: "Restaurant contact details at Devon House" }
   },
   address: { street: "Devon House, 26 Hope Road", locality: "Kingston", country: "JM" },
+  placeSlug: "the-steak-house-on-the-verandah",
   parishSlug: "kingston"
 } as const satisfies WrittenReview;

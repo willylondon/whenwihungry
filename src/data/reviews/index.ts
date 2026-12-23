@@ -37,3 +37,15 @@ export const VERDICT_LABELS: Record<ReviewVerdict, { label: string }> = {
   MID: { label: "Mid" },
   SAVE_YOUR_MONEY: { label: "Save Your Money" }
 };
+
+/** Also find reviews for restaurants without a directory entry. */
+export function searchWrittenReviews(query: string) {
+  const words = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const terms = words(query);
+  if (!terms.some(term => term.length >= 3)) return [];
+  return writtenReviews.filter(review => {
+    const name = words([review.restaurant, review.area, review.slug].join(" "));
+    return terms.every(term => name.includes(term));
+  });
+}

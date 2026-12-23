@@ -1,3 +1,6 @@
+import { ArticleTools } from "./article-tools";
+import { CompareLink, ReviewLinks } from "./review-links";
+import { breakfastGuide } from "@/data/guides";
 import Image from "next/image";
 import Link from "next/link";
 import { formatReviewDate, type ReviewBlock, type ReviewPhoto, type WrittenReview } from "@/data/reviews";
@@ -33,6 +36,7 @@ export function ReviewStory({ review }: { review: WrittenReview }) {
             <h2>{review.closing.heading}</h2>
             {review.closing.paragraphs.map((text, index) => <p key={index}>{index === 0 && review.closing.scoresLine && <><strong>{review.closing.scoresLine}</strong> </>}{text}</p>)}
           </div>
+          <ArticleTools path={review.path} name={review.title} />
           {review.video && <section className={styles.film}>
             <h2>{review.video.title}</h2>
             <p>{review.video.caption}</p>
@@ -60,9 +64,11 @@ export function ReviewStory({ review }: { review: WrittenReview }) {
           {review.placeSlug && <p><Link href={`/places/${review.placeSlug}`}>Directions and details for {review.restaurant}</Link></p>}
           {review.parishSlug && <p><Link href={`/restaurants/${review.parishSlug}`}>More food spots in {getParishDisplayName(review.parishSlug)}</Link></p>}
           {craving && cravingName && <p><Link href={cravingHref(craving)}>Explore more {cravingName.toLowerCase()} spots</Link></p>}
-          {review.placeSlug && <RelatedGuides placeSlug={review.placeSlug} />}
+          {review.placeSlug && !breakfastGuide.reviews.some(item => item.slug === review.slug) && <RelatedGuides placeSlug={review.placeSlug} />}
         </aside>
       </div>
+      {breakfastGuide.reviews.some(item => item.slug === review.slug) && <CompareLink />}
+      <ReviewLinks heading="Read next" source="read-next" parish={review.parishSlug} exclude={review.slug} />
     </div>
   </article>;
 }

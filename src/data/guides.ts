@@ -1,7 +1,21 @@
+import { noaBakehouseReview } from "@/data/reviews/noa-bakehouse";
+import { devonHouseReview } from "@/data/reviews/devon-house-brunch";
 import { rokReview } from "@/data/reviews/rok-hotel";
 import type { CravingSlug } from "@/lib/cravings";
 
-export type EditorialGuide = {
+export const breakfastGuide = {
+  slug: "kingston-breakfast-vs-brunch",
+  title: "NOA or Devon House? What J$3,850 more buys you",
+  seoTitle: "Kingston breakfast vs brunch | NOA Bakehouse and Devon House",
+  capsule: "J$4,900 for breakfast at NOA Bakehouse. J$8,750 per adult for Sunday brunch at Devon House. I gave them both 7/10. So when would I spend the difference?",
+  parishSlug: "kingston",
+  published: "2026-12-23",
+  kind: "comparison",
+  reviews: [noaBakehouseReview, devonHouseReview]
+} as const;
+
+export type EditorialGuide = typeof breakfastGuide | {
+  kind?: "directory";
   slug: string;
   title: string;
   capsule: string;
@@ -17,6 +31,7 @@ export type EditorialGuide = {
 };
 
 export const editorialGuides: readonly EditorialGuide[] = [
+  breakfastGuide,
   {
     slug: "special-occasion-dining-downtown-kingston",
     title: "Planning a special-occasion meal in Downtown Kingston",

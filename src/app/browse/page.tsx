@@ -1,3 +1,5 @@
+import { LatestReviewLinks, ReviewLinks } from "@/components/reviews/review-links";
+import { searchWrittenReviews } from "@/data/reviews";
 import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { Pagination } from "@/components/browse/pagination";
@@ -112,6 +114,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
   const searchText = named.text;
   const parish = params.parish || named.parish || undefined;
 
+  const matches = searchWrittenReviews(searchText);
   const allPlaces: PlaceV2[] = searchText ? await searchRestaurants(searchText) : await getAllApprovedPlaces();
 
   const results = getFilteredPlaces({
@@ -129,8 +132,8 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
     <div className="results-column directory-results">
       {results.length === 0 ? (
         <div className="card empty-state">
-          <h2>No places found yet</h2>
-          <p>Try another parish or a broader search term.</p>
+          <h2>{matches.length ? "No separate listing found" : "No places found yet"}</h2>
+          <p>{matches.length ? "See the written review above for details of our visit." : "Try another parish or a broader search term."}</p>
         </div>
       ) : pagination.items.map(place => (
         <PlaceListCard key={place.slug} place={place} showMatchReason={Boolean(q)} />
@@ -180,6 +183,8 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
         />
         <FilterChips />
         <div id="results" tabIndex={-1}>
+          {pagination.page === 1 && !q && !isFiltered && <LatestReviewLinks />}
+          {pagination.page === 1 && <ReviewLinks heading="Matching reviews" source="search" reviews={matches} />}
           {searchText && results.length > 0 && results.every(isLooseMatch) && <p className="search-notice" role="status">
             No spots mention &ldquo;{searchText}&rdquo; yet{parish ? ` in ${parish}` : ""}. These are related spots that might scratch the itch.
           </p>}
@@ -195,6 +200,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
           </div>
         </div>
         <Pagination path="/browse" params={params} page={pagination.page} totalPages={pagination.totalPages} />
+        {(!matches.length || pagination.page > 1) && <ReviewLinks />}
         <nav className="guide-links" aria-label="Craving guides">
           {featuredCravings.map(({ slug, label }) => <Link key={slug} href={cravingHref(slug)}>{label} guide <Icon name="arrow-right-up" size={17} /></Link>)}
         </nav>

@@ -7,6 +7,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { normalizeParish, getAllParishNames, getParishDisplayName, isPlaceSafeForParishPage } from "@/lib/location-validation";
 import { paginate, normalizeBrowseParams } from "@/lib/browse-pagination";
 import { serializeJsonLd } from "@/lib/security/json-ld";
+import { ReviewLinks } from "@/components/reviews/review-links";
 import { RelatedGuides } from "@/components/guides/related-guides";
 import { siteUrl } from "@/lib/site-url";
 
@@ -69,6 +70,7 @@ export default async function LocationPage({ params, searchParams }: Props) {
       <p className="result-summary">{results.length === 0 ? `No restaurants found in ${displayName} yet.` : `Showing ${pagination.offset + 1}–${pagination.offset + pagination.items.length} of ${results.length} food spots`}</p>
       <div className="location-results">{pagination.items.map(place => <PlaceListCard key={place.slug} place={place} />)}</div>
       <Pagination path={collection} params={query} page={pagination.page} totalPages={pagination.totalPages} />
+      <ReviewLinks parish={parish.replace(/ /g, "-")} />
       <LocationIntro location={parish.replace(/ /g, "-")} displayName={displayName} resultCount={results.length} />
       <RelatedGuides parishSlug={parish.replace(/ /g, "-")} />
     </div>

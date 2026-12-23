@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BreakfastComparison } from "@/components/guides/breakfast-comparison";
+import { ArticleTools } from "@/components/reviews/article-tools";
+import { ReviewLinks } from "@/components/reviews/review-links";
 import { notFound } from "next/navigation";
 import { editorialGuides, getEditorialGuide, guideHref } from "@/data/guides";
 import { cravingHref, getCravingCategory } from "@/lib/cravings";
@@ -19,6 +22,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const guide = getEditorialGuide((await params).slug);
   if (!guide) return {};
   const canonical = guideHref(guide.slug);
+  if (guide.kind === "comparison") {
+    const images = guide.reviews.map(review => ({ url: siteUrl(review.hero), alt: review.heroAlt }));
+    return {
+      title: guide.seoTitle,
+      description: guide.capsule,
+      alternates: { canonical },
+      openGraph: { type: "article", title: guide.title, description: guide.capsule, url: siteUrl(canonical), publishedTime: guide.published, images },
+      twitter: { card: "summary_large_image", title: guide.title, description: guide.capsule, images: images.slice(0, 1) }
+    };
+  }
   return {
     title: guide.title,
     description: guide.capsule,
@@ -31,6 +44,7 @@ export default async function GuidePage({ params }: Props) {
   const guide = getEditorialGuide((await params).slug);
   if (!guide) notFound();
 
+  if (guide.kind === "comparison") return <BreakfastComparison />;
   const url = siteUrl(guideHref(guide.slug));
   const listId = url + "#places";
   const parishPath = `/restaurants/${guide.parishSlug}`;
@@ -107,6 +121,8 @@ export default async function GuidePage({ params }: Props) {
             <li><Link href={cravingHref(guide.craving)}>Browse {cravingName?.toLowerCase()} spots in Jamaica</Link></li>
           </ul>
         </nav>
+        <ArticleTools path={guideHref(guide.slug)} name={guide.title} />
+        <ReviewLinks heading="Read next" source="read-next" parish={guide.parishSlug} />
       </div>
     </article>
   );

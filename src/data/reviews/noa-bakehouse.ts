@@ -46,7 +46,7 @@ export const noaBakehouseReview = {
     { type: "p", text: "Free water, by the way." },
     { type: "h2", text: "What came with The Classic?" },
     { type: "p", text: "My omelette came on a plate of its own. You get a choice of bacon or sausage with The Classic. I went with the sausage. I also got garlic callaloo, golden brown breakfast potatoes, toasted sourdough with butter and a little serving of fresh fruit." },
-    { type: "photo", photo: photo("classic-breakfast.webp", "Scrambled eggs, sausage, greens, breakfast potatoes, toasted sourdough, butter and fruit on a terracotta-rimmed plate.", "Another look at The Classic, this time with scrambled eggs.") },
+    { type: "photo", photo: photo("classic-breakfast.webp", "Scrambled eggs, sausage, greens, breakfast potatoes, toasted sourdough, butter and fruit on a terracotta-rimmed plate.", "This plate shows The Classic with scrambled eggs. I had mine with the omelette pictured above.") },
     { type: "p", text: "Presentation? An easy 10/10. Even the iced latte, with the coffee sitting on top of the milk, was pretty enough to get its own picture." },
     { type: "pair", photos: [
       photo("breakfast.webp", "My herb-topped omelette in front of a plate of waffles with berries and syrup.", "Tek yuh eye off the waffles. Those weren’t on my bill."),

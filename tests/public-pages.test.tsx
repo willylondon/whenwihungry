@@ -251,3 +251,46 @@ describe("directory audit regressions", () => {
     }
   });
 });
+
+describe("reading paths", () => {
+  const path = "/guides/kingston-breakfast-vs-brunch";
+  const noa = "/reviews/noa-bakehouse";
+  const devon = "/reviews/devon-house-brunch";
+
+  it("finds a story without manufacturing a directory listing", async () => {
+    api.search.mockResolvedValue([]);
+    for (const [q, link] of [["NOA", noa], ["dream catcher cafe", "/reviews/dream-catcher-cafe-falmouth"]]) {
+      const doc = parse(renderToStaticMarkup(await BrowsePage({ searchParams: Promise.resolve({ q }) })));
+      expect(doc.querySelector('[aria-label="Matching reviews"] a[href="' + link + '"]')).toBeTruthy();
+      expect(doc.querySelector(".spot-preview")).toBeNull();
+    }
+  });
+
+  it("links the Steak House to the right review and keeps generic listings distinct", async () => {
+    for (const slug of ["the-steak-house-on-the-verandah", "devon-house-bakery"]) {
+      api.detail.mockResolvedValue({ ...base, slug, parish: "St. Andrew" });
+      const doc = parse(renderToStaticMarkup(await PlacePage({ params: Promise.resolve({ slug }) })));
+      expect(!!doc.querySelector('.place-written-review a[href="' + devon + '"]')).toBe(slug === "the-steak-house-on-the-verandah");
+      expect(doc.querySelector('[aria-label="Related food reviews"] a[href="' + noa + '"]')).toBeTruthy();
+    }
+  });
+
+  it("links the comparison, both stories, sharing actions and sitemap in both directions", async () => {
+    const slug = path.split("/").pop()!;
+    expect(guideParams()).toContainEqual({ slug });
+    const guide = parse(renderToStaticMarkup(await GuidePage({ params: Promise.resolve({ slug }) })));
+    expect(guide.body.textContent).toContain("J$3,850");
+    expect(guide.body.textContent).toContain("J$17,500 for two adults");
+    expect((await sitemap()).some(item => item.url === siteUrl(path))).toBe(true);
+    for (const story of [noa, devon]) {
+      const review = parse(renderToStaticMarkup(await ReviewPage({ params: Promise.resolve({ slug: story.split("/").pop()! }) })));
+      expect(review.querySelector('a[href="' + path + '"]')).toBeTruthy();
+      expect(guide.querySelector('a[href="' + story + '"]')).toBeTruthy();
+      expect(review.querySelector('[aria-label="Read next"] a[href="' + story + '"]')).toBeNull();
+      const facebook = new URL(review.querySelector<HTMLAnchorElement>('a[href^="https://www.facebook.com/sharer/"]')!.href);
+      expect(facebook.searchParams.get("u")).toBe(siteUrl(story) + "?via=facebook");
+      const whatsapp = new URL(review.querySelector<HTMLAnchorElement>('a[href^="https://wa.me/"]')!.href);
+      expect(whatsapp.searchParams.get("text")).toContain(siteUrl(story) + "?via=whatsapp");
+    }
+  });
+});
