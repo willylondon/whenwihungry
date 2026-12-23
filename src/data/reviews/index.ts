@@ -1,3 +1,4 @@
+import { noaBakehouseReview } from "./noa-bakehouse";
 import { devonHouseReview } from "./devon-house-brunch";
 import { dreamCatcherReview } from "./dream-catcher-falmouth";
 import { rokReview } from "./rok-hotel";
@@ -9,7 +10,7 @@ export type { ReviewBlock, ReviewPhoto, ReviewVerdict, WrittenReview } from "./t
  * Every published written review, newest first. Adding a review = add its data
  * file here plus its story page; the hub, homepage and sitemap pick it up.
  */
-export const writtenReviews: readonly WrittenReview[] = [devonHouseReview, dreamCatcherReview, rokReview]
+export const writtenReviews: readonly WrittenReview[] = [noaBakehouseReview, devonHouseReview, dreamCatcherReview, rokReview]
   .slice()
   .sort((a, b) => b.published.localeCompare(a.published));
 
